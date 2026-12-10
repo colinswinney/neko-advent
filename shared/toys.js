@@ -1,6 +1,6 @@
 /* Neko's Advent — 3D toys + the Toy Box merry-go-round.
    Every sticker is a little toon-shaded 3D toy built from simple shapes (no image files).
-   Toys.thumb(d)   → picture of toy d (data URL) for shelves and the "you got it!" screen
+   Toys.thumb(d)   → picture of toy d (data URL) for shelves and the "you got it!" screen, in the look she picked
    Toys.open({focus, entrance}) → opens the Toy Box; focus a toy to have it drop in and say hi. */
 (function () {
   'use strict';
@@ -49,7 +49,7 @@
     return s;
   }
 
-  // add a part: position p, options r (rotation), s (scale), line (outline on/off), basic (flat colour), order
+  // add a part: position p, options r (rotation), s (scale), line (outline on/off), basic (flat color), order
   function add(par, g, color, p, o = {}) {
     const m = new T.Mesh(g, M(color, o.basic));
     if (o.line !== false && !o.basic) m.add(new T.Mesh(g, OUT));
@@ -201,7 +201,8 @@
       const g = new T.Group(), fur = 0xd9c8ea;
       add(g, sph(0.24), fur, [0, 0.26, 0], { s: [1, 1.05, 0.95] });
       for (const s of [-1, 1]) add(g, sph(0.07), fur, [s * 0.1, 0.06, 0.17], { s: [1, 0.7, 1.2] });
-      add(g, tor(0.14, 0.04, Math.PI * 1.1), fur, [-0.2, 0.22, -0.06], { r: [0, 0.3, 0.6] });
+      add(g, tor(0.13, 0.04, Math.PI * 1.1), fur, [0.2, 0.3, -0.16], { r: [0, -0.5, -0.9] });
+      for (const s of [-1, 1]) { add(g, cap(0.05, 0.16), fur, [s * 0.075, 0.25, 0.2], { r: [0.15, 0, s * 0.08] }); add(g, sph(0.055), 0xf3ecfa, [s * 0.08, 0.13, 0.23], { s: [1, 0.8, 1.1] }); }
       add(g, sph(0.23), fur, [0, 0.62, 0]);
       for (const s of [-1, 1]) { add(g, cone(0.08, 0.15), fur, [s * 0.13, 0.82, 0], { r: [0, 0, -s * 0.35] }); add(g, cone(0.045, 0.08), C.pink, [s * 0.13, 0.8, 0.04], { r: [0, 0, -s * 0.35], line: false }); }
       face(g, 0, 0.6, 0.205);
@@ -337,9 +338,9 @@
       add(g, rbox(0.09, 0.07, 0.03), C.gold, [0, 0.4, 0.18]);
       add(g, sph(0.2), C.white, [0, 0.6, 0.12], { s: [1.05, 0.85, 0.6] });
       for (const s of [-1, 1]) add(g, sph(0.05), C.white, [s * 0.05, 0.73, 0.22], { s: [1.3, 0.7, 0.7] });
-      add(g, cone(0.25, 0.38), C.red, [0, 1.14, -0.01], { r: [0, 0, -0.32] });
+      add(g, cone(0.23, 0.4), C.red, [0.03, 1.17, -0.01], { r: [0, 0, -0.18] });
       add(g, tor(0.24, 0.05), C.white, [0, 0.98, -0.01], { r: [Math.PI / 2, 0, 0] });
-      add(g, sph(0.07), C.white, [0.12, 1.33, -0.01]);
+      add(g, sph(0.07), C.white, [0.068, 1.37, -0.01]);
       return g;
     },
     25() { return gift(C.red, 0xd92c3c, C.gold, true); },
@@ -356,17 +357,61 @@
     if (withFace) face(g, 0, 0.21, 0.285, 1.1);
     return g;
   }
-  const makeToy = (d) => (BUILD[d] ? BUILD[d]() : gift(C.lilac, C.lilac, C.white));
   const lights = (scene) => {
     scene.add(new T.HemisphereLight(0xffffff, 0xd8c8ff, 1.6));
     const sun = new T.DirectionalLight(0xffffff, 1.6); sun.position.set(2, 4, 5); scene.add(sun);
   };
 
+  // ================================================================= looks, places and songs she can pick
+  // Each look is a full set of 25 toy builders. Classic is the original set; more are added with Toys.addLook().
+  const LOOKS = { classic: { label: 'Classic', build: BUILD } };
+  const LOOK_SAMPLE = 3; // the unicorn shows off each look in the picker
+  const PREFS_KEY = 'neko-toybox';
+  const prefs = { place: 'carousel', look: 'classic', song: 'jingle' };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREFS_KEY)) || {}); } catch (e) { /* first visit */ }
+  const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) { /* private mode */ } };
+  const lookKey = (k) => (LOOKS[k] ? k : 'classic');
+  function makeToy(d, look = prefs.look) {
+    const b = LOOKS[lookKey(look)].build;
+    return b[d] ? b[d]() : gift(C.lilac, C.lilac, C.white);
+  }
+  const addLook = (key, look) => { LOOKS[key] = look; };
+
+  const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  // "E5/1.5" = the note E in octave 5 for 1.5 beats; "R/1" = rest
+  const tune = (s, shift = 0) => s.trim().split(/\s+/).map((n) => {
+    const [p, b] = n.split('/');
+    if (p === 'R') return [0, parseFloat(b)];
+    const m = p.match(/^([A-G])([#b]?)(\d)$/);
+    const midi = 12 * (+m[3] + 1) + SEMI[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + shift;
+    return [440 * Math.pow(2, (midi - 69) / 12), parseFloat(b)];
+  });
+  const NOTE = { C: 523, D: 587, E: 659, F: 698, G: 784, A: 880 };
+  const SONGS = {
+    jingle: { name: 'Jingle Bells', icon: '🔔', beat: 0.36,
+      notes: 'E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2'.split(' ').map((s) => [NOTE[s[0]], parseFloat(s.slice(1))]) },
+    wish: { name: 'We Wish You a Merry Christmas', icon: '🎅', beat: 0.4,
+      notes: tune('G4/1 C5/1 C5/.5 D5/.5 C5/.5 B4/.5 A4/1 A4/1 A4/1 D5/1 D5/.5 E5/.5 D5/.5 C5/.5 B4/1 G4/1 G4/1 E5/1 E5/.5 F5/.5 E5/.5 D5/.5 C5/1 A4/1 G4/.5 G4/.5 A4/1 D5/1 B4/1 C5/3') },
+    deck: { name: 'Deck the Halls', icon: '🎄', beat: 0.32,
+      notes: tune(`G5/1.5 F5/.5 E5/1 D5/1 C5/1 D5/1 E5/1 C5/1 D5/.5 E5/.5 F5/.5 D5/.5 E5/1.5 D5/.5 C5/1 B4/1 C5/2
+        G5/1.5 F5/.5 E5/1 D5/1 C5/1 D5/1 E5/1 C5/1 D5/.5 E5/.5 F5/.5 D5/.5 E5/1.5 D5/.5 C5/1 B4/1 C5/2
+        G5/1.5 F5/.5 E5/1 D5/1 C5/1 D5/1 E5/1 C5/1 A5/.5 A5/.5 A5/.5 A5/.5 G5/1.5 F5/.5 E5/1 D5/1 C5/2`) },
+    twinkle: { name: 'Twinkle Twinkle Little Star', icon: '⭐', beat: 0.42,
+      notes: tune(`C5/1 C5/1 G5/1 G5/1 A5/1 A5/1 G5/2 F5/1 F5/1 E5/1 E5/1 D5/1 D5/1 C5/2
+        G5/1 G5/1 F5/1 F5/1 E5/1 E5/1 D5/2 G5/1 G5/1 F5/1 F5/1 E5/1 E5/1 D5/2
+        C5/1 C5/1 G5/1 G5/1 A5/1 A5/1 G5/2 F5/1 F5/1 E5/1 E5/1 D5/1 D5/1 C5/2`) },
+    silent: { name: 'Silent Night', icon: '🌙', beat: 0.24, // beats are eighth notes (6/8)
+      notes: tune(`G4/3 A4/1 G4/2 E4/6 G4/3 A4/1 G4/2 E4/6 D5/4 D5/2 B4/6 C5/4 C5/2 G4/6
+        A4/4 A4/2 C5/3 B4/1 A4/2 G4/3 A4/1 G4/2 E4/6 A4/4 A4/2 C5/3 B4/1 A4/2 G4/3 A4/1 G4/2 E4/6
+        D5/4 D5/2 F5/3 D5/1 B4/2 C5/6 E5/6 C5/3 G4/1 E4/2 G4/3 F4/1 D4/2 C4/12`, 5) },
+  };
+
   // ================================================================= sticker pictures
   const thumbs = {};
   let tr, tscene, tcam;
-  function thumb(d) {
-    if (thumbs[d]) return thumbs[d];
+  function thumb(d, look = prefs.look) {
+    const key = lookKey(look) + ':' + d;
+    if (key in thumbs) return thumbs[key];
     try {
       if (!tr) {
         tr = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -374,26 +419,30 @@
         tscene = new T.Scene(); lights(tscene);
         tcam = new T.PerspectiveCamera(30, 1, 0.1, 50);
       }
-      const toy = makeToy(d); toy.rotation.y = 0.25; tscene.add(toy);
+      const toy = makeToy(d, look); toy.rotation.y = 0.25; tscene.add(toy);
       const box = new T.Box3().setFromObject(toy), size = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
       const dist = (Math.max(size.x, size.y) / 2 / Math.tan((15 * Math.PI) / 180)) * 1.12;
       tcam.position.set(c.x, c.y + dist * 0.12, c.z + dist); tcam.lookAt(c);
       tr.render(tscene, tcam);
-      thumbs[d] = tr.domElement.toDataURL('image/png');
+      thumbs[key] = tr.domElement.toDataURL('image/png');
       tscene.remove(toy);
-    } catch (e) { thumbs[d] = null; }
-    return thumbs[d];
+    } catch (e) { thumbs[key] = null; }
+    return thumbs[key];
   }
 
-  // ================================================================= toy box (merry-go-round)
+
+  // ================================================================= toy box
   const N = 25, R = 4.2;
-  let built = false, ui, renderer, scene, camera, platform, dim, snow, raf = 0, clock;
-  let rot = 0, vel = 0, mode = 'carousel', focused = null, busy = false, musicOn = true, musicTimer = 0, last = 0, holdUntil = 0;
-  const slots = [], tweens = [], bursts = [];
+  let built = false, ui, renderer, scene, camera, world, dim, snow, raf = 0, clock;
+  let mode = 'browse', focused = null, busy = false, musicOn = true, musicTimer = 0;
+  const slots = [], tweens = [], bursts = [], places = {};
   const P = () => window.ADVENT_PHRASES;
   const easeBack = (p) => 1 + 2.7 * Math.pow(p - 1, 3) + 1.7 * Math.pow(p - 1, 2);
   const easeInOut = (p) => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const calm = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   function tween(dur, fn, done) { tweens.push({ t: 0, dur, fn, done }); }
+  const hfovTan = (aspect) => Math.tan((camera.fov * Math.PI) / 360) * aspect;
 
   function labelTexture(text) {
     const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
@@ -402,72 +451,432 @@
     x.fillStyle = '#6b3fa0'; x.font = 'bold 64px Fredoka, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 64, 68);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
   }
+  let dotTex;
   function dotTexture() {
+    if (dotTex) return dotTex;
     const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
     const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-    x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c);
+    x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return (dotTex = new T.CanvasTexture(c));
   }
 
-  function build() {
-    built = true;
-    ui = document.createElement('div'); ui.className = 'tb'; ui.hidden = true;
-    ui.innerHTML = `<canvas class="tb-canvas"></canvas>
-      <div class="tb-top"><h2>🎠 Neko's Toy Box</h2><span class="tb-count"></span></div>
-      <button class="tb-btn tb-close" aria-label="Close toy box">✕</button>
-      <button class="tb-btn tb-music" aria-label="Music on or off">🎵</button>
-      <div class="tb-name" hidden></div>
-      <button class="tb-back" hidden>⬅ Back to the merry-go-round</button>
-      <div class="tb-hint">👆 Swipe to spin · tap a toy!</div>`;
-    document.body.append(ui);
-    const canvas = ui.querySelector('canvas');
-    renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-    scene = new T.Scene(); lights(scene);
-    camera = new T.PerspectiveCamera(42, 1, 0.1, 100);
-    clock = new T.Clock();
+  // The places she can pick. Each build() returns the scene plus how it moves:
+  // cam(aspect) sets up the camera · drag(dx) answers a swipe · update(t, dt) runs every frame ·
+  // aim(d, quick, done) brings toy d into view, then calls done().
+  const PLACES = {
+    carousel: { icon: '🎠', label: 'Merry-go-round', build: buildCarousel },
+    village: { icon: '⛄', label: 'Snow village', build: buildWander },
+    street: { icon: '🛷', label: 'Snowy street', build: buildStreet },
+    hill: { icon: '🏔️', label: 'Snowy hill', build: buildHill },
+  };
 
-    // merry-go-round
-    platform = new T.Group(); scene.add(platform);
-    add(platform, cyl(R + 0.9, R + 1.0, 0.36), C.pink, [0, -0.2, 0]);
-    add(platform, cyl(R + 0.75, R + 0.75, 0.05), 0xfff0f7, [0, 0.0, 0], { line: false });
-    for (let i = 0; i < 48; i++) { const a = (i / 48) * Math.PI * 2; add(platform, sph(0.13), i % 2 ? C.gold : C.white, [Math.sin(a) * (R + 0.98), -0.2, Math.cos(a) * (R + 0.98)], { line: false }); }
-    for (let i = 0; i < 12; i++) add(platform, cyl(0.42, 0.42, 0.42), i % 2 ? C.hot : C.white, [0, 0.21 + i * 0.42, 0], { line: false });
-    const canopy = new T.Group(); canopy.position.y = 5.2; platform.add(canopy);
+  // ---------------------------------------------------------------- place: merry-go-round
+  function buildCarousel() {
+    const group = new T.Group(), anchors = [];
+    add(group, cyl(R + 0.9, R + 1.0, 0.36), C.pink, [0, -0.2, 0]);
+    add(group, cyl(R + 0.75, R + 0.75, 0.05), 0xfff0f7, [0, 0.0, 0], { line: false });
+    for (let i = 0; i < 48; i++) { const a = (i / 48) * Math.PI * 2; add(group, sph(0.13), i % 2 ? C.gold : C.white, [Math.sin(a) * (R + 0.98), -0.2, Math.cos(a) * (R + 0.98)], { line: false }); }
+    for (let i = 0; i < 12; i++) add(group, cyl(0.42, 0.42, 0.42), i % 2 ? C.hot : C.white, [0, 0.21 + i * 0.42, 0], { line: false });
+    const canopy = new T.Group(); canopy.position.y = 5.2; group.add(canopy);
     for (let i = 0; i < 16; i++) {
       const wedge = new T.ConeGeometry(R + 1.2, 1.6, 2, 1, true, (i * Math.PI * 2) / 16, (Math.PI * 2) / 16);
       const m = new T.Mesh(wedge, M(i % 2 ? C.hot : C.white)); m.material.side = T.DoubleSide; canopy.add(m);
     }
     for (let i = 0; i < 32; i++) { const a = (i / 32) * Math.PI * 2; add(canopy, sph(0.22), i % 2 ? C.lilac : C.aqua, [Math.sin(a) * (R + 1.15), -0.8, Math.cos(a) * (R + 1.15)], { line: false }); }
     add(canopy, extrude('star-top', starShape(0.45, 0.2), 0.15, 0.06), C.yellow, [0, 1.25, 0]);
-
     for (let i = 0; i < N; i++) {
-      const d = i + 1, a = (i / N) * Math.PI * 2;
-      const slot = new T.Group(); slot.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); slot.rotation.y = a; platform.add(slot);
+      const a = (i / N) * Math.PI * 2;
+      const slot = new T.Group(); slot.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); slot.rotation.y = a; group.add(slot);
       add(slot, cyl(0.018, 0.018, 5.2), C.gold, [0, 2.6, -0.42], { line: false });
       add(slot, cyl(0.36, 0.4, 0.14), [C.lilac, C.aqua, C.pink, C.yellow][i % 4], [0, 0.07, 0]);
-      const anchor = new T.Group(); anchor.position.y = 0.14; slot.add(anchor);
-      slot.userData = { d, slot: true };
-      slots.push({ d, slot, anchor, toy: null, kind: null, taps: 0 });
+      const anchor = new T.Group(); anchor.position.y = 0.14; slot.add(anchor); anchors.push(anchor);
     }
+    let rot = 0, vel = 0, holdUntil = 0;
+    return {
+      group, anchors, base: 0.14, back: '⬅ Back to the merry-go-round',
+      hint: '👆 Swipe to spin · tap a toy!', hello: () => P().toyBoxHello,
+      cam(aspect) {
+        // keep about 5 toys across the screen, whatever the shape of the screen
+        const dist = Math.max(4.6, 2.7 / hfovTan(aspect));
+        camera.position.set(0, 1.4 + dist * 0.18, R + dist);
+        camera.lookAt(0, 0.85 + Math.max(0, 1 - aspect) * 2.2, R - 0.6); // tall screens: aim higher so the whole merry-go-round is centered
+      },
+      drag(dx) { rot += dx * 0.006; vel = dx * 0.006; },
+      stop() { vel = 0; },
+      update(t) {
+        if (mode === 'browse' && !busy) { vel *= 0.94; rot += vel + (Math.abs(vel) < 0.002 && t > holdUntil && !calm() ? 0.0025 : 0); }
+        group.rotation.y = rot;
+        const bob = calm() ? 0 : 0.12;
+        slots.forEach((sl, i) => { sl.anchor.position.y = 0.14 + (bob * (Math.sin(t * 1.7 + i * 0.9) + 1)) / 2; });
+      },
+      aim(d, quick, done) {
+        const target = -((d - 1) / N) * Math.PI * 2, from = quick ? target : target + 1.6; // a quick spin-in so she sees it travel round
+        rot = from; vel = 0; group.rotation.y = rot;
+        tween(quick ? 0.25 : 1.2, (p) => { rot = from + (target - from) * easeInOut(p); }, () => {
+          rot = target; group.rotation.y = rot; group.updateMatrixWorld(true);
+          holdUntil = clock.elapsedTime + 5; // stay put for a moment so the chosen toy stays in front
+          done();
+        });
+      },
+    };
+  }
+
+  // ---------------------------------------------------------------- snowy scenery shared by the village places
+  function house(wall, trim, k, smoke) {
+    const h = new T.Group(), W = 2.2, H = 1.6, D = 1.8, half = W / 2 + 0.3, rise = 1.0, ang = Math.atan2(rise, half), len = Math.hypot(half, rise);
+    add(h, rbox(W, H, D), wall, [0, H / 2, 0]);
+    const apex = (rise * (W / 2)) / half, gable = new T.Shape();
+    gable.moveTo(-W / 2, 0); gable.lineTo(W / 2, 0); gable.lineTo(0, apex); gable.lineTo(-W / 2, 0);
+    add(h, extrude('gable', gable, D - 0.12, 0.02), wall, [0, H + apex / 2 - 0.02, 0]);
+    for (const s of [-1, 1]) {
+      add(h, rbox(len + 0.12, 0.16, D + 0.4), trim, [(s * half) / 2, H + rise / 2 + 0.04, 0], { r: [0, 0, -s * ang] });
+      add(h, rbox(len + 0.1, 0.14, D + 0.46), C.white, [(s * half) / 2 + s * Math.sin(ang) * 0.13, H + rise / 2 + 0.04 + Math.cos(ang) * 0.13, 0], { r: [0, 0, -s * ang] });
+    }
+    add(h, rbox(0.3, 0.75, 0.3), 0xc0605a, [0.55, H + 0.75, -0.25]);
+    add(h, rbox(0.38, 0.12, 0.38), C.white, [0.55, H + 1.15, -0.25]);
+    for (let i = 0; i < 3; i++) { const m = add(h, sph(0.13), 0xf4f1ff, [0.55, H + 1.3, -0.25], { basic: true }); smoke.push({ m, k: i / 3, x: 0.55, y: H + 1.3 }); }
+    add(h, rbox(0.55, 0.85, 0.1), C.choc, [0, 0.43, D / 2 + 0.02]);
+    add(h, sph(0.04), C.gold, [0.17, 0.42, D / 2 + 0.09], { line: false });
+    add(h, tor(0.14, 0.045), C.dkgreen, [0, 0.66, D / 2 + 0.1]);
+    add(h, sph(0.045), C.red, [0, 0.53, D / 2 + 0.13], { line: false });
+    for (const s of [-1, 1]) {
+      add(h, rbox(0.46, 0.46, 0.06), 0xffe29a, [s * 0.68, 0.95, D / 2 + 0.01], { basic: true });
+      add(h, rbox(0.46, 0.05, 0.04), C.white, [s * 0.68, 0.95, D / 2 + 0.05], { line: false });
+      add(h, rbox(0.05, 0.46, 0.04), C.white, [s * 0.68, 0.95, D / 2 + 0.05], { line: false });
+      add(h, rbox(0.56, 0.08, 0.14), C.white, [s * 0.68, 0.7, D / 2 + 0.06], { line: false });
+    }
+    add(h, sph(0.12), 0xffe29a, [0, H + 0.42, D / 2 - 0.04], { basic: true, s: [1, 1, 0.4] });
+    h.scale.setScalar(k);
+    return h;
+  }
+  const HOUSE_COLS = [[0xffc8dd, C.hot], [0xc9f0e6, C.teal], [0xfff0b8, C.orange], [0xd9ccff, C.purple], [0xffd6c2, C.red], [0xc8e4ff, C.blue]];
+  function smokeTick(smoke, t) {
+    for (const s of smoke) {
+      const p = (t * 0.25 + s.k) % 1;
+      s.m.position.set(s.x + Math.sin(p * 5) * 0.12, s.y + p * 1.3, -0.25);
+      s.m.scale.setScalar(0.6 + p * 1.6);
+    }
+  }
+  function pine(k) {
+    const g = new T.Group();
+    add(g, cyl(0.12, 0.14, 0.4), C.brown, [0, 0.2, 0]);
+    [[0.9, 1.0, 0.8], [0.7, 0.9, 1.4], [0.48, 0.8, 1.95]].forEach(([r, h, y]) => {
+      add(g, cone(r, h), C.dkgreen, [0, y, 0]);
+      add(g, cone(r * 0.52, h * 0.45), C.white, [0, y + h * 0.28, 0], { line: false });
+    });
+    g.scale.setScalar(k); return g;
+  }
+  function lamp() {
+    const g = new T.Group();
+    add(g, cyl(0.05, 0.07, 1.8), C.navy, [0, 0.9, 0]);
+    add(g, cyl(0.15, 0.11, 0.08), C.navy, [0, 1.84, 0]);
+    add(g, sph(0.15), 0xfff1b0, [0, 2.0, 0], { basic: true });
+    add(g, cone(0.22, 0.2), C.navy, [0, 2.22, 0]);
+    add(g, sph(0.05), C.gold, [0, 2.36, 0], { line: false });
+    for (let i = 0; i < 4; i++) add(g, cyl(0.055, 0.055, 0.1), i % 2 ? C.white : C.red, [0, 0.5 + i * 0.1, 0], { line: false });
+    add(g, tor(0.1, 0.035), C.dkgreen, [0, 1.55, 0.06]);
+    const glow = new T.Sprite(new T.SpriteMaterial({ map: dotTexture(), color: 0xffe08a, transparent: true, opacity: 0.75, depthWrite: false }));
+    glow.position.y = 2.0; glow.scale.setScalar(1.3); g.add(glow);
+    return g;
+  }
+  // the big village tree, with twinkly lights and presents underneath
+  function bigTree() {
+    const tree = new T.Group(), glows = [];
+    add(tree, cyl(0.26, 0.32, 0.5), C.brown, [0, 0.25, 0]);
+    const tiers = [[1.65, 1.5, 1.15], [1.32, 1.3, 2.05], [0.98, 1.15, 2.85], [0.62, 0.95, 3.5]];
+    const bulbs = [C.red, C.gold, C.aqua, C.hot, 0xffffff, C.blue];
+    tiers.forEach(([r, h, y], ti) => {
+      add(tree, cone(r, h), ti % 2 ? C.dkgreen : C.green, [0, y, 0]);
+      const n = Math.round(r * 9);
+      for (let k = 0; k < n; k++) {
+        const a = (k / n) * Math.PI * 2 + ti * 0.45, yy = y - h / 2 + 0.2, rr = r * (1 - 0.2 / h) + 0.04;
+        glows.push(add(tree, sph(0.075), bulbs[(k + ti) % bulbs.length], [Math.sin(a) * rr, yy, Math.cos(a) * rr], { basic: true }));
+      }
+    });
+    add(tree, extrude('star-top', starShape(0.45, 0.2), 0.15, 0.06), C.yellow, [0, 4.2, 0]);
+    const starGlow = new T.Sprite(new T.SpriteMaterial({ map: dotTexture(), color: 0xfff0a0, transparent: true, opacity: 0.8, depthWrite: false }));
+    starGlow.position.y = 4.2; starGlow.scale.setScalar(2.2); tree.add(starGlow);
+    [[C.red, C.gold], [C.teal, C.white], [C.purple, C.yellow], [C.hot, C.white], [C.blue, C.pink], [C.green, C.red]].forEach(([b, rb], i) => {
+      const gg = gift(b, b, rb, false), a = (i / 6) * Math.PI * 2 + 0.3;
+      gg.position.set(Math.sin(a) * 1.7, 0, Math.cos(a) * 1.7); gg.rotation.y = a + 0.5; gg.scale.setScalar(0.7 + (i % 3) * 0.15); tree.add(gg);
+    });
+    return { group: tree, tick(t) { if (!calm()) glows.forEach((m, k) => m.scale.setScalar(0.7 + 0.45 * (0.5 + 0.5 * Math.sin(t * 2.4 + k * 1.9)))); } };
+  }
+  function snowGround(group, w, d, x = 0, z = 0) {
+    const g = new T.Mesh(new T.PlaneGeometry(w, d), M(0xf5f8ff)); g.rotation.x = -Math.PI / 2; g.position.set(x, 0, z); group.add(g);
+    return g;
+  }
+  let shadowMat, shadowGeo;
+  // a toy's spot: a soft shadow on the snow, and the anchor the toy stands on
+  function spotFor(group) {
+    if (!shadowMat) {
+      shadowMat = new T.MeshBasicMaterial({ map: dotTexture(), color: 0x5b4aa0, transparent: true, opacity: 0.35, depthWrite: false });
+      shadowGeo = new T.CircleGeometry(0.5, 24);
+    }
+    const spot = new T.Group(); group.add(spot);
+    const sh = new T.Mesh(shadowGeo, shadowMat); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.012; spot.add(sh);
+    const anchor = new T.Group(); anchor.position.y = 0.02; spot.add(anchor);
+    return { spot, anchor };
+  }
+  // now and then a toy does a happy little hop
+  function hopIdle(sl, t, dt, base) {
+    if (calm()) { sl.anchor.position.y = base; return; }
+    const h = sl.hop || (sl.hop = { at: t + 1 + Math.random() * 6, p: -1 });
+    if (h.p < 0 && t > h.at) h.p = 0;
+    if (h.p >= 0) {
+      h.p = Math.min(1, h.p + dt / 0.5);
+      sl.anchor.position.y = base + Math.sin(Math.PI * h.p) * 0.3;
+      if (h.p >= 1) { h.p = -1; h.at = t + 3 + Math.random() * 8; }
+    }
+  }
+  const turnTo = (a, b, k) => a + ((((b - a + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - Math.PI) * Math.min(1, k);
+
+  // ---------------------------------------------------------------- place: snow village (the toys wander about)
+  function buildWander() {
+    const group = new T.Group(), anchors = [], walkers = [], smoke = [];
+    snowGround(group, 80, 60, 0, -10);
+    const yard = new T.Mesh(new T.CircleGeometry(1, 64), M(0xe2e8ff)); yard.rotation.x = -Math.PI / 2; yard.position.y = 0.006; group.add(yard);
+    const tree = bigTree(); tree.group.position.set(0, 0, -5.2); tree.group.scale.setScalar(0.85); group.add(tree.group);
+    for (let i = 0; i < 9; i++) {
+      const x = (i - 4) * 4.4, [wall, trim] = HOUSE_COLS[i % HOUSE_COLS.length];
+      const h = house(wall, trim, 1.2 + (i % 3) * 0.15, smoke); h.position.set(x, 0, -10.5 - Math.abs(i - 4) * 0.4); group.add(h);
+      const p = pine(1.3 + (i % 2) * 0.3); p.position.set(x + 2.2, 0, -12.5); group.add(p);
+    }
+    for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { const p = pine(1.1 + (k % 2) * 0.3); p.position.set(s * (9.5 + (k % 2) * 1.6), 0, -7 + k * 2.8); group.add(p); }
+    const lamps = [-1, 1].flatMap((s) => [-1, 1].map((f) => { const l = lamp(); l.scale.setScalar(0.85); group.add(l); return { l, s, f }; }));
+    let A = 4.5, B = 2.4;
+    // walk to an open patch of snow: try a few spots and keep the one furthest from everyone else
+    const pick = (w) => {
+      let best = -1;
+      for (let k = 0; k < 8; k++) {
+        const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()), x = Math.cos(a) * r * A, z = Math.sin(a) * r * B;
+        let near = Infinity;
+        for (const o of walkers) if (o.w !== w) near = Math.min(near, Math.hypot(o.w.x - x, o.w.z - z), Math.hypot(o.w.tx - x, o.w.tz - z));
+        if (near > best) { best = near; w.tx = x; w.tz = z; }
+      }
+    };
+    for (let i = 0; i < N; i++) {
+      const s = spotFor(group), w = { x: 0, z: 0, tx: 0, tz: 0, h: 0, pause: Math.random() * 3, step: 0 };
+      anchors.push(s.anchor); walkers.push({ spot: s.spot, w });
+      const r = Math.sqrt((i + 0.5) / N), a = i * 2.39996; // start spread evenly, like the seeds in a sunflower
+      w.x = Math.cos(a) * r * A; w.z = Math.sin(a) * r * B; pick(w);
+    }
+    const SPACE = 1.0;
+    return {
+      group, anchors, base: 0.02, back: '⬅ Back to the village',
+      hint: '👆 Tap a toy to say hi!', hello: () => P().villageHello,
+      cam(aspect) {
+        // tall screens look down more steeply, so the toys get a deeper patch of snow to roam
+        const tn = hfovTan(aspect), tall = aspect < 1;
+        const dist = tall ? clamp(4.2 / tn, 11, 18) : clamp(6.2 / tn, 7.5, 14), tilt = tall ? 0.62 : 0.3;
+        camera.position.set(0, 0.6 + Math.sin(tilt) * dist, -0.8 + Math.cos(tilt) * dist);
+        camera.lookAt(0, 0.6, -0.8);
+        const oldA = A, oldB = B;
+        A = clamp(dist * tn * 0.85 - 0.6, 1.8, 5.6); B = tall ? 4.2 : 2.6;
+        yard.scale.set(A + 0.7, B + 0.7, 1);
+        lamps.forEach(({ l, s, f }) => l.position.set(s * (A + 1.4), 0, f * (B + 0.6) - 0.3));
+        walkers.forEach(({ w }) => { w.x *= A / oldA; w.tx *= A / oldA; w.z *= B / oldB; w.tz *= B / oldB; }); // stretch the crowd to the new patch of snow
+      },
+      drag() {}, stop() {},
+      update(t, dt) {
+        tree.tick(t); smokeTick(smoke, t);
+        const still = calm(), speed = still ? 0.3 : 0.55;
+        walkers.forEach(({ spot, w }, i) => {
+          const sl = slots[i];
+          if (sl === focused) return;
+          let friend = null;
+          for (const o of walkers) if (o.w !== w && Math.hypot(o.w.x - w.x, o.w.z - w.z) < 1.3) { friend = o.w; break; }
+          let y = 0;
+          for (const o of walkers) { // friends gently make room for each other, even when standing still
+            if (o.w === w) continue;
+            const ox = w.x - o.w.x, oz = w.z - o.w.z, od = Math.hypot(ox, oz);
+            if (od < SPACE * 0.85 && od > 0.001) { w.x += (ox / od) * (SPACE * 0.85 - od) * dt * 2; w.z += (oz / od) * (SPACE * 0.85 - od) * dt * 2; }
+          }
+          if (w.pause > 0) {
+            // stop for a chat with a friend, or turn round to wave at Neko
+            w.pause -= dt;
+            w.h = turnTo(w.h, friend ? Math.atan2(friend.x - w.x, friend.z - w.z) : 0, dt * 3);
+            if (friend && !still) y = Math.max(0, Math.sin(t * 5 + i)) * 0.07;
+            if (w.pause <= 0) pick(w);
+          } else {
+            const dx = w.tx - w.x, dz = w.tz - w.z, d = Math.hypot(dx, dz);
+            if (d < 0.12) w.pause = 1.5 + Math.random() * 3.5;
+            else {
+              let vx = (dx / d) * speed, vz = (dz / d) * speed;
+              for (const o of walkers) {
+                if (o.w === w) continue;
+                const ox = w.x - o.w.x, oz = w.z - o.w.z, od = Math.hypot(ox, oz);
+                if (od < SPACE && od > 0.001) { vx += (ox / od) * (SPACE - od) * 2.5; vz += (oz / od) * (SPACE - od) * 2.5; }
+              }
+              w.x = clamp(w.x + vx * dt, -A, A); w.z = clamp(w.z + vz * dt, -B, B);
+              w.h = turnTo(w.h, Math.atan2(vx, vz), dt * 6);
+              w.step += dt * 10;
+              if (!still) y = Math.abs(Math.sin(w.step)) * 0.09;
+            }
+          }
+          spot.position.set(w.x, 0, w.z); spot.rotation.y = w.h;
+          sl.anchor.position.y = 0.02 + y;
+        });
+      },
+      aim(d, quick, done) { done(); },
+    };
+  }
+
+  // ---------------------------------------------------------------- place: snowy street (slide along it)
+  function buildStreet() {
+    const group = new T.Group(), anchors = [], smoke = [], GAP = 1.7, END = (N - 1) * GAP;
+    snowGround(group, END + 60, 60, END / 2, -12);
+    const walk = new T.Mesh(new T.PlaneGeometry(END + 14, 2.2), M(0xe2e8ff)); walk.rotation.x = -Math.PI / 2; walk.position.set(END / 2, 0.006, 0); group.add(walk);
+    add(group, rbox(END + 14, 0.12, 0.2), 0xc6d0f2, [END / 2, 0.04, 1.15], { line: false });
+    for (let i = 0, x = -7; x < END + 8; i++, x += 4.3) {
+      const [wall, trim] = HOUSE_COLS[i % HOUSE_COLS.length];
+      const h = house(wall, trim, 1.15 + (i % 3) * 0.13, smoke); h.position.set(x, 0, -3.8); group.add(h);
+      const p = pine(1.1 + (i % 2) * 0.35); p.position.set(x + 2.15, 0, -4.4); group.add(p);
+    }
+    for (let x = -8; x < END + 9; x += 1.3) add(group, sph(0.5), x % 2.6 < 1.3 ? C.white : 0xeef2ff, [x, -0.12, 2.3 + Math.sin(x) * 0.2], { s: [1.5, 0.55, 1], line: false });
+    for (let i = 0; i < 9; i++) add(group, sph(6), C.white, [-10 + i * 8, -2.5, -22 - (i % 2) * 3], { s: [1.6, 0.8, 1], line: false });
+    for (let i = 1; i < N; i += 3) { const l = lamp(); l.scale.setScalar(0.85); l.position.set((i + 0.5) * GAP, 0, -1.0); group.add(l); }
+    const trees = [-4.3, END + 4.3].map((x) => { const tr = bigTree(); tr.group.scale.setScalar(0.65); tr.group.position.set(x, 0, -0.6); group.add(tr.group); return tr; });
+    for (let i = 0; i < N; i++) { const s = spotFor(group); s.spot.position.set(i * GAP, 0, i % 2 ? -0.25 : 0.25); anchors.push(s.anchor); }
+    let camX = 0, vel = 0, dist = 7, camY = 3, lookY = 1, tn = 1;
+    const place = () => { camera.position.set(camX, camY, dist + 0.3); camera.lookAt(camX, lookY, -0.4); };
+    return {
+      group, anchors, base: 0.02, back: '⬅ Back to the street',
+      hint: '👆 Swipe to walk along · tap a toy!', hello: () => P().streetHello,
+      cam(aspect) {
+        tn = hfovTan(aspect); dist = clamp(5.2 / tn, 6.5, 13);
+        camY = 1.4 + dist * 0.2; lookY = 1.0 + Math.max(0, 1 - aspect) * 0.6;
+        place();
+      },
+      drag(dx) { const k = (2 * dist * tn) / innerWidth; camX = clamp(camX - dx * k, 0, END); vel = -dx * k; },
+      stop() { vel = 0; },
+      update(t, dt) {
+        if (mode === 'browse' && !busy) { vel *= 0.9; camX = clamp(camX + vel, 0, END); }
+        place();
+        trees.forEach((tr) => tr.tick(t)); smokeTick(smoke, t);
+        slots.forEach((sl) => { if (sl !== focused) hopIdle(sl, t, dt, 0.02); });
+      },
+      aim(d, quick, done) {
+        const from = camX, to = (d - 1) * GAP; vel = 0;
+        tween(quick ? 0.25 : Math.min(1.4, 0.4 + Math.abs(to - from) * 0.04), (p) => { camX = from + (to - from) * easeInOut(p); place(); }, () => { camX = to; place(); done(); });
+      },
+    };
+  }
+
+  // ---------------------------------------------------------------- place: snowy hill (everyone in view at once)
+  function buildHill() {
+    const group = new T.Group(), anchors = [], spots = [], smoke = [], hill = new T.Group(), top = new T.Group();
+    group.add(hill); group.add(top);
+    snowGround(group, 90, 70, 0, -15);
+    const tree = bigTree(); tree.group.scale.setScalar(0.75); tree.group.position.set(0, 0, -1.6); top.add(tree.group);
+    for (let i = 0; i < 9; i++) {
+      if (i === 4) continue;
+      const x = (i - 4) * 3.4, [wall, trim] = HOUSE_COLS[i % HOUSE_COLS.length];
+      const h = house(wall, trim, 1.1 + (i % 3) * 0.12, smoke); h.position.set(x, 0, -3.4 - Math.abs(i - 4) * 0.25); top.add(h);
+      const p = pine(1.2 + (i % 2) * 0.3); p.position.set(x + 1.7, 0, -5.2); top.add(p);
+    }
+    for (let i = 0; i < N; i++) { const s = spotFor(group); spots.push(s.spot); anchors.push(s.anchor); }
+    const GX = 1.25, GZ = 1.35, H = 0.62;
+    return {
+      group, anchors, base: 0.02, back: '⬅ Back to the snowy hill',
+      hint: '👆 Tap a toy to say hi!', hello: () => P().hillHello,
+      cam(aspect) {
+        // rows of snowy steps going up the hill, with day 1 at the front left
+        const cols = aspect >= 1.5 ? 7 : aspect >= 1.05 ? 6 : aspect >= 0.7 ? 5 : 4, rows = Math.ceil(N / cols), W = cols * GX + 1.6;
+        hill.clear();
+        for (let r = 1; r < rows; r++) add(hill, rbox(W, r * H, GZ + 0.02), r % 2 ? 0xeef2ff : 0xf7f9ff, [0, (r * H) / 2, -r * GZ]);
+        const topY = (rows - 1) * H, topZ = -(rows - 1) * GZ;
+        add(hill, rbox(70, topY + 0.001, 16), 0xf7f9ff, [0, topY / 2, topZ - GZ / 2 - 8], { line: false });
+        top.position.set(0, topY, topZ - GZ / 2 - 1.2);
+        for (let i = 0; i < N; i++) {
+          const r = Math.floor(i / cols), inRow = Math.min(cols, N - r * cols), c = i - r * cols;
+          spots[i].position.set((c - (inRow - 1) / 2) * GX + (r % 2 ? GX * 0.25 : -GX * 0.25), r * H, -r * GZ);
+        }
+        const tn = hfovTan(aspect), tilt = 0.5;
+        const depth = (rows - 1) * GZ, height = topY + 1.4;
+        const fitW = (W / 2 / tn) * 1.04, fitH = ((depth * Math.sin(tilt) + height * Math.cos(tilt)) / 2 / Math.tan((camera.fov * Math.PI) / 360)) * 1.7;
+        const dist = Math.max(6, fitW, fitH), cx = 0, cy = topY / 2 + 0.6, cz = -depth / 2;
+        camera.position.set(cx, cy + Math.sin(tilt) * dist, cz + Math.cos(tilt) * dist);
+        camera.lookAt(cx, cy + 0.2 + (dist - fitH) * 0.06, cz);
+      },
+      drag() {}, stop() {},
+      update(t, dt) {
+        tree.tick(t); smokeTick(smoke, t);
+        slots.forEach((sl) => { if (sl !== focused) hopIdle(sl, t, dt, 0.02); });
+      },
+      aim(d, quick, done) { done(); },
+    };
+  }
+
+  function setPlace(key) {
+    if (!PLACES[key]) key = 'carousel';
+    if (!places[key]) { places[key] = PLACES[key].build(); scene.add(places[key].group); }
+    dropFocus();
+    for (const k in places) places[k].group.visible = k === key;
+    world = places[key];
+    slots.forEach((sl, i) => { sl.anchor = world.anchors[i]; sl.anchor.position.y = world.base; sl.hop = null; if (sl.toy) sl.anchor.add(sl.toy); });
+    ui.dataset.place = key;
+    ui.querySelector('.tb-top h2').textContent = `${PLACES[key].icon} Neko's Toy Box`;
+    ui.querySelector('.tb-hint').textContent = world.hint;
+    resize();
+  }
+
+  // ---------------------------------------------------------------- picker (place · toys · song)
+  function pickerHTML() {
+    const choice = (name, value, inner) => `<label class="tb-choice"><input type="radio" name="tb-${name}" value="${value}"${prefs[name] === value ? ' checked' : ''}><span>${inner}</span></label>`;
+    const group = (legend, items) => `<fieldset><legend>${legend}</legend><div class="tb-choices">${items}</div></fieldset>`;
+    const placeItems = Object.entries(PLACES).map(([k, p]) => choice('place', k, `<b aria-hidden="true">${p.icon}</b>${p.label}`)).join('');
+    const looks = Object.entries(LOOKS).map(([k, l]) => { const src = thumb(LOOK_SAMPLE, k); return choice('look', k, `${src ? `<img src="${src}" alt="">` : ''}${l.label}`); }).join('');
+    const songs = Object.entries(SONGS).map(([k, s]) => choice('song', k, `<b aria-hidden="true">${s.icon}</b>${s.name}`)).join('');
+    return group('Place', placeItems) + group('Toys', looks) + group('Song', songs);
+  }
+
+  function build() {
+    built = true;
+    prefs.look = lookKey(prefs.look);
+    if (!SONGS[prefs.song]) prefs.song = 'jingle';
+    if (!PLACES[prefs.place]) prefs.place = 'carousel';
+    ui = document.createElement('div'); ui.className = 'tb'; ui.hidden = true;
+    ui.innerHTML = `<canvas class="tb-canvas"></canvas>
+      <div class="tb-top"><h2>🎠 Neko's Toy Box</h2><span class="tb-count"></span></div>
+      <button class="tb-btn tb-close" aria-label="Close toy box">✕</button>
+      <button class="tb-btn tb-music" aria-label="Music on or off">🎵</button>
+      <button class="tb-btn tb-opts" aria-label="Pick the place, toys and song" aria-expanded="false" aria-controls="tb-panel">🎨</button>
+      <div class="tb-panel" id="tb-panel" hidden>${pickerHTML()}</div>
+      <div class="tb-name" hidden></div>
+      <button class="tb-back" hidden>⬅ Back to the merry-go-round</button>
+      <div class="tb-hint"></div>`;
+    document.body.append(ui);
+    const canvas = ui.querySelector('canvas');
+    renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    scene = new T.Scene(); lights(scene);
+    camera = new T.PerspectiveCamera(42, 1, 0.1, 120);
+    clock = new T.Clock();
+    for (let i = 0; i < N; i++) slots.push({ d: i + 1, anchor: null, toy: null, kind: null, look: null, taps: 0 });
 
     // dim layer behind a focused toy
     dim = new T.Mesh(new T.PlaneGeometry(60, 60), new T.MeshBasicMaterial({ color: 0x1b0f3a, transparent: true, opacity: 0, depthWrite: false }));
     scene.add(dim);
 
-    // snow
-    const n = 260, pos = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - 0.5) * 22; pos[i * 3 + 1] = Math.random() * 10; pos[i * 3 + 2] = (Math.random() - 0.5) * 22; }
+    // snow, which follows the camera around
+    const n = 420, pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - 0.5) * 30; pos[i * 3 + 1] = Math.random() * 10; pos[i * 3 + 2] = (Math.random() - 0.5) * 30; }
     const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(pos, 3));
     snow = new T.Points(sg, new T.PointsMaterial({ size: 0.12, map: dotTexture(), transparent: true, depthWrite: false, color: 0xffffff }));
     scene.add(snow);
 
     // input
+    const panel = ui.querySelector('.tb-panel'), optsBtn = ui.querySelector('.tb-opts'), musicBtn = ui.querySelector('.tb-music');
+    const showPanel = (open) => { panel.hidden = !open; optsBtn.setAttribute('aria-expanded', String(open)); };
     let down = null;
-    canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now(), lx: e.clientX }; canvas.setPointerCapture(e.pointerId); vel = 0; });
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!panel.hidden) { const wasInside = panel.contains(document.activeElement); showPanel(false); if (wasInside) optsBtn.focus(); }
+      down = { x: e.clientX, y: e.clientY, t: performance.now(), lx: e.clientX }; canvas.setPointerCapture(e.pointerId); world.stop();
+    });
     canvas.addEventListener('pointermove', (e) => {
       if (!down) return;
       const dx = e.clientX - down.lx; down.lx = e.clientX;
-      if (mode === 'carousel' && !busy) { rot += dx * 0.006; vel = dx * 0.006; }
+      if (mode === 'browse' && !busy) world.drag(dx);
       else if (mode === 'focus' && focused && !busy) focused.toy.rotation.y += dx * 0.012;
     });
     canvas.addEventListener('pointerup', (e) => {
@@ -478,23 +887,31 @@
     });
     ui.querySelector('.tb-close').onclick = close;
     ui.querySelector('.tb-back').onclick = () => unfocus();
-    ui.querySelector('.tb-music').onclick = (e) => { musicOn = !musicOn; e.currentTarget.classList.toggle('off', !musicOn); musicOn ? music() : clearTimeout(musicTimer); };
+    musicBtn.onclick = () => { musicOn = !musicOn; musicBtn.classList.toggle('off', !musicOn); musicOn ? music() : clearTimeout(musicTimer); };
+    optsBtn.onclick = () => showPanel(panel.hidden);
+    ui.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { showPanel(false); optsBtn.focus(); } });
+    panel.addEventListener('change', (e) => {
+      const key = e.target.name.slice(3), value = e.target.value;
+      prefs[key] = value; savePrefs(); Advent.sfx.sparkle();
+      if (key === 'place') { setPlace(value); refresh(); Advent.hush(); Advent.speak(world.hello()); }
+      if (key === 'look') { dropFocus(); refresh(); dispatchEvent(new Event('toys-look')); }
+      if (key === 'song') { musicOn = true; musicBtn.classList.remove('off'); music(); }
+    });
     addEventListener('resize', resize);
+    setPlace(prefs.place);
   }
 
+  function placeDim() {
+    const dir = new T.Vector3(); camera.getWorldDirection(dir);
+    dim.position.copy(camera.position).addScaledVector(dir, focusDist() + 1.2); dim.quaternion.copy(camera.quaternion);
+  }
   function resize() {
     if (!renderer || ui.hidden) return;
     const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    // keep about 5 toys across the screen, whatever the shape of the screen
-    const hfov = 2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect);
-    const dist = Math.max(4.6, 2.7 / Math.tan(hfov / 2));
-    camera.position.set(0, 1.4 + dist * 0.18, R + dist);
-    camera.lookAt(0, 0.85 + Math.max(0, 1 - camera.aspect) * 2.2, R - 0.6); // tall screens: aim higher so the whole merry-go-round is centred
+    world.cam(camera.aspect);
     camera.updateProjectionMatrix();
-    // dim plane sits just behind where a focused toy floats
-    const dir = new T.Vector3(); camera.getWorldDirection(dir);
-    dim.position.copy(camera.position).addScaledVector(dir, focusDist() + 1.2); dim.quaternion.copy(camera.quaternion);
+    placeDim();
   }
   const focusDist = () => 3.0;
   function focusTarget() {
@@ -507,9 +924,9 @@
 
   function refresh() {
     for (const sl of slots) {
-      const have = Advent.status(sl.d) === 'opened', want = have ? 'toy' : 'box';
-      if (sl.kind === want) continue;
-      if (sl.toy) sl.anchor.remove(sl.toy);
+      const have = Advent.status(sl.d) === 'opened', want = have ? 'toy' : 'box', look = have ? prefs.look : null;
+      if (sl.kind === want && sl.look === look) continue;
+      if (sl.toy) sl.toy.parent.remove(sl.toy);
       const root = new T.Group(), inner = new T.Group(); root.add(inner);
       if (have) inner.add(makeToy(sl.d));
       else {
@@ -517,7 +934,7 @@
         const sp = new T.Sprite(new T.SpriteMaterial({ map: labelTexture(String(sl.d)) })); sp.scale.setScalar(0.42); sp.position.y = 0.72; inner.add(sp);
       }
       root.userData.inner = inner;
-      sl.anchor.add(root); sl.toy = root; sl.kind = want;
+      sl.anchor.add(root); sl.toy = root; sl.kind = want; sl.look = look;
     }
     ui.querySelector('.tb-count').textContent = `${Advent.openedCount()} / 25 toys`;
   }
@@ -566,6 +983,7 @@
 
   function focus(sl, entrance) {
     mode = 'focus'; focused = sl; busy = true; sl.taps = 0;
+    scene.updateMatrixWorld(true); placeDim();
     const toy = sl.toy; scene.attach(toy);
     const { pos, s } = focusTarget();
     const from = { p: toy.position.clone(), q: toy.quaternion.clone(), s: toy.scale.x };
@@ -579,9 +997,11 @@
       dim.material.opacity = Math.max(dim.material.opacity, 0.5 * Math.min(1, p * 2));
     }, () => { busy = false; trick(sl, true); });
     const name = ui.querySelector('.tb-name'); name.textContent = Advent.DAYS[sl.d - 1].toy.name; name.hidden = false;
-    ui.querySelector('.tb-back').hidden = false; ui.querySelector('.tb-hint').textContent = '👆 Tap the toy for a trick · swipe to turn it';
+    const back = ui.querySelector('.tb-back'); back.textContent = world.back; back.hidden = false;
+    ui.querySelector('.tb-hint').textContent = '👆 Tap the toy for a trick · swipe to turn it';
   }
 
+  function settle(sl) { sl.anchor.attach(sl.toy); sl.toy.position.set(0, 0, 0); sl.toy.quaternion.identity(); sl.toy.scale.setScalar(1); }
   function unfocus() {
     if (!focused || busy) return;
     const sl = focused, toy = sl.toy; busy = true;
@@ -591,22 +1011,24 @@
       const e = easeInOut(p);
       toy.position.lerpVectors(from.p, to, e); toy.quaternion.slerpQuaternions(from.q, tq, e); toy.scale.setScalar(from.s + (1 - from.s) * e);
       dim.material.opacity = 0.5 * (1 - p);
-    }, () => {
-      sl.anchor.attach(toy); toy.position.set(0, 0, 0); toy.quaternion.identity(); toy.scale.setScalar(1);
-      focused = null; mode = 'carousel'; busy = false;
-    });
+    }, () => { settle(sl); focused = null; mode = 'browse'; busy = false; });
     ui.querySelector('.tb-name').hidden = true; ui.querySelector('.tb-back').hidden = true;
-    ui.querySelector('.tb-hint').textContent = '👆 Swipe to spin · tap a toy!';
+    ui.querySelector('.tb-hint').textContent = world.hint;
     Advent.hush();
+  }
+  // put a focused toy straight back on its spot, with no animation
+  function dropFocus() {
+    if (focused) { settle(focused); focused = null; }
+    mode = 'browse'; busy = false; tweens.length = 0; dim.material.opacity = 0;
+    ui.querySelector('.tb-name').hidden = true; ui.querySelector('.tb-back').hidden = true;
+    if (world) ui.querySelector('.tb-hint').textContent = world.hint;
   }
 
   function loop() {
     raf = requestAnimationFrame(loop);
     const dt = Math.min(0.05, clock.getDelta()), t = clock.elapsedTime;
-    if (mode === 'carousel' && !busy) { vel *= 0.94; rot += vel + (Math.abs(vel) < 0.002 && t > holdUntil ? 0.0025 : 0); }
-    platform.rotation.y = rot;
+    world.update(t, dt);
     slots.forEach((sl, i) => {
-      sl.anchor.position.y = 0.14 + 0.12 * (Math.sin(t * 1.7 + i * 0.9) + 1) / 2;
       const inner = sl.toy && sl.toy.userData.inner; if (!inner) return;
       const an = inner.userData.anim;
       if (an) {
@@ -625,24 +1047,24 @@
       pa.needsUpdate = true; b.pts.material.opacity = Math.max(0, 1 - b.t / 1.2);
       if (b.t > 1.2) { scene.remove(b.pts); b.pts.geometry.dispose(); bursts.splice(i, 1); }
     }
+    snow.position.set(camera.position.x, 0, camera.position.z - 10);
     const sp = snow.geometry.attributes.position;
     for (let i = 0; i < sp.count; i++) { let y = sp.array[i * 3 + 1] - dt * 0.6; if (y < -0.5) y = 10; sp.array[i * 3 + 1] = y; sp.array[i * 3] += Math.sin(t + i) * 0.002; }
     sp.needsUpdate = true;
     renderer.render(scene, camera);
   }
 
-  // gentle music-box Jingle Bells
-  const NOTE = { C: 523, D: 587, E: 659, F: 698, G: 784, A: 880 };
-  const SONG = 'E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2'.split(' ').map((s) => [NOTE[s[0]], parseFloat(s.slice(1))]);
+  // gentle music-box tunes
   function music() {
     clearTimeout(musicTimer);
-    let i = 0; const beat = 0.36;
+    const song = SONGS[prefs.song] || SONGS.jingle;
+    let i = 0;
     const next = () => {
       if (!musicOn || ui.hidden) return;
-      const [f, b] = SONG[i];
-      Advent.tone(f * 2, 0.9, 'sine', 0.035); Advent.tone(f, 0.6, 'triangle', 0.02);
-      i = (i + 1) % SONG.length;
-      musicTimer = setTimeout(next, b * beat * 1000 + (i === 0 ? 1500 : 0));
+      const [f, b] = song.notes[i];
+      if (f) { Advent.tone(f * 2, 0.9, 'sine', 0.035); Advent.tone(f, 0.6, 'triangle', 0.02); }
+      i = (i + 1) % song.notes.length;
+      musicTimer = setTimeout(next, b * song.beat * 1000 + (i === 0 ? 1500 : 0));
     };
     next();
   }
@@ -651,32 +1073,32 @@
     if (!built) build();
     ui.hidden = false; document.body.classList.add('tb-open');
     resize(); refresh();
-    if (focused) { const sl = focused; sl.anchor.attach(sl.toy); sl.toy.position.set(0, 0, 0); sl.toy.quaternion.identity(); sl.toy.scale.setScalar(1); focused = null; }
-    mode = 'carousel'; busy = false; tweens.length = 0; dim.material.opacity = 0;
-    ui.querySelector('.tb-name').hidden = true; ui.querySelector('.tb-back').hidden = true; ui.querySelector('.tb-hint').textContent = '👆 Swipe to spin · tap a toy!';
+    dropFocus();
     clock.getDelta();
+    slots.forEach((sl) => { sl.hop = null; }); // the clock jumped while the box was shut, so restart the idle hops
     if (!raf) loop();
-    // opts.focus: spin to that toy and bring it forward · opts.at: just spin to that spot
+    // opts.focus: bring that toy into view and forward · opts.at: just bring that spot into view
     const d = opts.focus || opts.at;
     if (d) {
-      const target = -((d - 1) / N) * Math.PI * 2;
-      const from = opts.entrance ? target : target + 1.6; // a quick spin-in so she sees it travel round
-      rot = from; vel = 0; busy = true; platform.rotation.y = rot;
-      tween(opts.entrance ? 0.25 : 1.2, (p) => { rot = from + (target - from) * easeInOut(p); }, () => {
-        rot = target; platform.rotation.y = rot; platform.updateMatrixWorld(true); busy = false;
-        holdUntil = clock.elapsedTime + 5; // stay put for a moment so the chosen toy stays in front
+      busy = true;
+      world.aim(d, opts.entrance, () => {
+        busy = false;
         const sl = slots[d - 1];
         if (opts.focus && sl.kind === 'toy') focus(sl, opts.entrance);
         else if (sl.kind === 'box') { animate(sl, 'wiggle'); Advent.speak(P().toyLocked(d)); }
-        else Advent.speak(P().toyBoxHello);
+        else { animate(sl, 'hop'); Advent.speak(world.hello()); }
       });
-    } else Advent.speak(P().toyBoxHello);
+    } else Advent.speak(world.hello());
     if (musicOn) music();
   }
   function close() {
     ui.hidden = true; document.body.classList.remove('tb-open');
+    const panel = ui.querySelector('.tb-panel'); panel.hidden = true; ui.querySelector('.tb-opts').setAttribute('aria-expanded', 'false');
     cancelAnimationFrame(raf); raf = 0; clearTimeout(musicTimer); Advent.hush();
   }
 
-  window.Toys = { ok: true, thumb, open, close, makeToy };
+  window.Toys = {
+    ok: true, thumb, open, close, makeToy, addLook,
+    kit: { T, C, M, G, add, sph, cap, cone, cyl, tor, extrude, rbox, starShape, heartShape, face, gift },
+  };
 })();
