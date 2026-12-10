@@ -278,15 +278,26 @@
       cut(g, 'arc:0.55', P.black, 0, 0.64, 0.06, 0.06, 6, Math.PI, { edge: false });
       return g;
     },
-    12() { // party maracas: crossed, with zigzag bands
-      const g = new T.Group(); stand(g, 0.46);
-      [[-0.13, 0.35, P.pink, P.yellow], [0.13, -0.35, P.teal, P.orange]].forEach(([x, rz, c1, c2]) => {
-        const m = new T.Group(); m.position.x = x; m.rotation.z = rz; g.add(m);
-        cut(m, 'round', P.ltbrown, 0, 0.28, 0.07, 0.36, 1);
-        cut(m, 'circle', c1, 0, 0.62, 0.3, 0.36, 2);
-        cut(m, 'zig', c2, 0, 0.54, 0.27, 0.07, 3, 0, { edge: false });
-        face(m, 0, 0.66, 3, 0.6);
-      });
+    12() { // Jingle: a paper elf with striped stockings, a zigzag tunic and a bell hat
+      const g = new T.Group(); stand(g, 0.36);
+      for (const s of [-1, 1]) {
+        cut(g, 'rect', P.red, s * 0.07, 0.24, 0.08, 0.26, 1);
+        for (let i = 0; i < 3; i++) cut(g, 'rect', P.white, s * 0.07, 0.15 + i * 0.07, 0.08, 0.03, 2, 0, { edge: false });
+        cut(g, 'round', P.green, s * 0.1, 0.1, 0.15, 0.06, 2);
+        cut(g, 'tri', P.green, s * 0.19, 0.13, 0.05, 0.08, 2, -s * 1.2);
+        strip(g, P.green, [s * 0.14, 0.62], [s * 0.26, 0.42], 0.07, 2);
+        cut(g, 'circle', P.skin, s * 0.27, 0.4, 0.07, 0.07, 3);
+        cut(g, 'tri', P.skin, s * 0.19, 0.84, 0.09, 0.13, 3, -s * Math.PI / 2);
+      }
+      cut(g, 'tunic', P.green, 0, 0.5, 0.42, 0.34, 3);
+      cut(g, 'rect', P.black, 0, 0.44, 0.33, 0.05, 4);
+      cut(g, 'rect', P.gold, 0, 0.44, 0.06, 0.06, 5, 0, { edge: false });
+      cut(g, 'circle', P.skin, 0, 0.82, 0.32, 0.31, 4);
+      cut(g, 'tri', P.green, 0.06, 1.12, 0.34, 0.48, 5, -0.35);
+      cut(g, 'circle', P.gold, 0.14, 1.34, 0.09, 0.09, 6);
+      for (let i = 0; i < 4; i++) cut(g, 'circle', P.orange, -0.12 + i * 0.08, 0.93, 0.08, 0.06, 5, 0, { edge: false });
+      cut(g, 'round', P.red, 0, 0.93, 0.36, 0.06, 6, -0.04);
+      face(g, 0, 0.8, 5, 0.9);
       return g;
     },
     13() { // gold medal: a blue rosette award with ribbon tails
@@ -422,26 +433,13 @@
       cut(g, 'circle', P.white, 0.51, 0.84, 0.03, 0.03, 7, 0, { edge: false });
       return g;
     },
-    23() { // Jingle: a paper elf with striped stockings, a zigzag tunic and a bell hat
-      const g = new T.Group(); stand(g, 0.36);
-      for (const s of [-1, 1]) {
-        cut(g, 'rect', P.red, s * 0.07, 0.24, 0.08, 0.26, 1);
-        for (let i = 0; i < 3; i++) cut(g, 'rect', P.white, s * 0.07, 0.15 + i * 0.07, 0.08, 0.03, 2, 0, { edge: false });
-        cut(g, 'round', P.green, s * 0.1, 0.1, 0.15, 0.06, 2);
-        cut(g, 'tri', P.green, s * 0.19, 0.13, 0.05, 0.08, 2, -s * 1.2);
-        strip(g, P.green, [s * 0.14, 0.62], [s * 0.26, 0.42], 0.07, 2);
-        cut(g, 'circle', P.skin, s * 0.27, 0.4, 0.07, 0.07, 3);
-        cut(g, 'tri', P.skin, s * 0.19, 0.84, 0.09, 0.13, 3, -s * Math.PI / 2);
-      }
-      cut(g, 'tunic', P.green, 0, 0.5, 0.42, 0.34, 3);
-      cut(g, 'rect', P.black, 0, 0.44, 0.33, 0.05, 4);
-      cut(g, 'rect', P.gold, 0, 0.44, 0.06, 0.06, 5, 0, { edge: false });
-      cut(g, 'circle', P.skin, 0, 0.82, 0.32, 0.31, 4);
-      cut(g, 'tri', P.green, 0.06, 1.12, 0.34, 0.48, 5, -0.35);
-      cut(g, 'circle', P.gold, 0.14, 1.34, 0.09, 0.09, 6);
-      for (let i = 0; i < 4; i++) cut(g, 'circle', P.orange, -0.12 + i * 0.08, 0.93, 0.08, 0.06, 5, 0, { edge: false });
-      cut(g, 'round', P.red, 0, 0.93, 0.36, 0.06, 6, -0.04);
-      face(g, 0, 0.8, 5, 0.9);
+    23() { // Chip: a round paper cookie with chocolate chips, standing in its block and waving
+      const g = new T.Group(); stand(g, 0.4);
+      for (const s of [-1, 1]) { strip(g, P.brown, [s * 0.26, 0.6], [s * 0.38, 0.74], 0.05, 1); strip(g, P.brown, [s * 0.1, 0.06], [s * 0.1, 0.36], 0.055, 1); }
+      cut(g, 'circle', P.ltbrown, 0, 0.6, 0.58, 0.58, 2);
+      cut(g, 'circle', 0xe8b87a, 0, 0.6, 0.48, 0.48, 3, 0, { edge: false });
+      for (const [x, y] of [[-0.15, 0.75], [0.14, 0.77], [-0.18, 0.5], [0.17, 0.47], [0, 0.82]]) cut(g, 'circle', P.brown, x, y, 0.06, 0.05, 4, 0, { edge: false });
+      face(g, 0, 0.6, 5);
       return g;
     },
     24() { // Santa: a triangle coat, a scalloped beard and a hat that sits right on his head

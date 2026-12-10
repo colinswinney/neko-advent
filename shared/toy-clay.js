@@ -255,17 +255,20 @@
       eyes(g, at(0.3, -0.33), at(0.3, 0.33), 0.075, [0, 0.2]);
       return g;
     },
-    12() { // party maracas: clay maracas covered in dots, singing along
-      const g = new T.Group();
-      [[-0.15, 0.32, K.hot, K.sun], [0.15, -0.32, K.teal, K.tang]].forEach(([x, rz, c1, c2]) => {
-        const m = new T.Group(); m.position.x = x; m.rotation.z = rz; g.add(m);
-        const c = [0, 0.62, 0], r = [0.16, 0.2, 0.16], at = ellAt(c, r);
-        add(m, cyl(0.035, 0.05, 0.36), K.choc, [0, 0.26, 0]);
-        ell(m, c, r, c1);
-        for (const [a, b] of [[0.7, 0.6], [-0.6, -0.9], [-0.7, 0.8], [0.5, -1.4], [0.9, -0.5], [-0.2, 1.4]]) ell(feat(m, at(a, b)), [0, 0, 0], [0.025, 0.025, 0.01], c2);
-        eyes(m, at(0.2, -0.38), at(0.2, 0.38), 0.05);
-        grin(m, at(-0.3, 0), 0.06, { teeth: 2 });
-      });
+    12() { // Jingle: a clay elf with huge ears, striped stockings and a droopy hat
+      const k = kid({ top: K.leaf, bottom: K.crimson, shoes: K.leaf });
+      const g = k.g;
+      for (const leg of k.legs) for (let i = 0; i < 3; i++) add(leg, tor(0.066, 0.014), K.white, [0, -0.15 + i * 0.05, 0], { r: [Math.PI / 2, 0, 0] });
+      for (const s of [-1, 1]) add(g, tor(0.04, 0.016, Math.PI * 1.3), K.leaf, [s * 0.09, 0.08, 0.2], { r: [0, Math.PI / 2, 0] });
+      add(g, tor(0.2, 0.03), K.black, [0, 0.37, 0], { r: [Math.PI / 2, 0, 0], s: [1, 0.88, 1] });
+      add(g, rbox(0.07, 0.06, 0.03), K.gold, [0, 0.37, 0.17]);
+      for (const s of [-1, 1]) add(g, cone(0.07, 0.22), K.skin, [s * 0.35, 0.92, -0.02], { r: [0, 0, -s * 1.15], s: [1, 1, 0.5] });
+      add(g, hemiTop(), K.leaf, [0, 0.98, -0.01], { s: [0.31, 0.24, 0.29] });
+      const hat = new T.CatmullRomCurve3([V(0, 1.06, -0.02), V(0.05, 1.3, -0.08), V(0.2, 1.36, -0.1), V(0.3, 1.24, -0.08)]);
+      for (let i = 0; i <= 10; i++) add(g, sph(Math.round((0.17 - i * 0.012) * 1000) / 1000), K.leaf, hat.getPoint(i / 10).toArray());
+      const tip = hat.getPoint(1);
+      add(g, sph(0.06), K.gold, [tip.x + 0.02, tip.y - 0.09, tip.z]);
+      add(g, tor(0.29, 0.04), K.crimson, [0, 0.99, -0.01], { r: [Math.PI / 2, 0, 0] });
       return g;
     },
     13() { // gold medal: a thick clay medal with a raised star and a proud grin
@@ -404,20 +407,17 @@
       add(b.g, cap(0.03, 0.06), K.cream, [-0.36, 0.56, 0], { r: [0, 0, 0.8] });
       return b.wrap;
     },
-    23() { // Jingle: a clay elf with huge ears, striped stockings and a droopy hat
-      const k = kid({ top: K.leaf, bottom: K.crimson, shoes: K.leaf });
-      const g = k.g;
-      for (const leg of k.legs) for (let i = 0; i < 3; i++) add(leg, tor(0.066, 0.014), K.white, [0, -0.15 + i * 0.05, 0], { r: [Math.PI / 2, 0, 0] });
-      for (const s of [-1, 1]) add(g, tor(0.04, 0.016, Math.PI * 1.3), K.leaf, [s * 0.09, 0.08, 0.2], { r: [0, Math.PI / 2, 0] });
-      add(g, tor(0.2, 0.03), K.black, [0, 0.37, 0], { r: [Math.PI / 2, 0, 0], s: [1, 0.88, 1] });
-      add(g, rbox(0.07, 0.06, 0.03), K.gold, [0, 0.37, 0.17]);
-      for (const s of [-1, 1]) add(g, cone(0.07, 0.22), K.skin, [s * 0.35, 0.92, -0.02], { r: [0, 0, -s * 1.15], s: [1, 1, 0.5] });
-      add(g, hemiTop(), K.leaf, [0, 0.98, -0.01], { s: [0.31, 0.24, 0.29] });
-      const hat = new T.CatmullRomCurve3([V(0, 1.06, -0.02), V(0.05, 1.3, -0.08), V(0.2, 1.36, -0.1), V(0.3, 1.24, -0.08)]);
-      for (let i = 0; i <= 10; i++) add(g, sph(Math.round((0.17 - i * 0.012) * 1000) / 1000), K.leaf, hat.getPoint(i / 10).toArray());
-      const tip = hat.getPoint(1);
-      add(g, sph(0.06), K.gold, [tip.x + 0.02, tip.y - 0.09, tip.z]);
-      add(g, tor(0.29, 0.04), K.crimson, [0, 0.99, -0.01], { r: [Math.PI / 2, 0, 0] });
+    23() { // Chip: a thick lumpy clay cookie with chunky chips and a big grin
+      const g = new T.Group();
+      for (const s of [-1, 1]) {
+        add(g, cap(0.05, 0.12), K.choc, [s * 0.14, 0.1, 0]);
+        ell(g, [s * 0.15, 0.04, 0.04], [0.07, 0.04, 0.09], K.choc);
+      }
+      add(g, cyl(0.34, 0.36, 0.14), 0xd9984a, [0, 0.52, 0], { r: [Math.PI / 2, 0, 0] });
+      const at = flatAt(0, 0, 0.075);
+      for (const [x, y] of [[-0.2, 0.72], [0.2, 0.74], [-0.24, 0.42], [0.22, 0.38], [-0.02, 0.27]]) ell(feat(g, at(x, y)), [0, 0, 0], [0.045, 0.04, 0.025], K.choc);
+      eyes(g, at(-0.09, 0.58), at(0.09, 0.58), 0.065);
+      grin(g, at(0, 0.44), 0.09);
       return g;
     },
     24() { // Santa: a wide clay Santa with a lumpy beard, a huge nose and a fat-brimmed hat

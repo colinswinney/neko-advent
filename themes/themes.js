@@ -2,7 +2,7 @@
    refreshes door states. Progress is shared: switching looks never loses anything. */
 (function () {
   const countdownHTML = () => Advent.countdowns().map((c) => `<span>${c}</span>`).join('');
-  const stickersHTML = () => Advent.stickers().map((s) => (s.have ? `<span class="have" data-d="${s.d}">${Advent.stickerHTML(s.d)}</span>` : `<span class="empty" data-d="${s.d}">${s.d}</span>`)).join('');
+  const stickersHTML = () => Advent.stickers().map((s) => (s.have ? `<span class="have" data-d="${s.d}" role="img" aria-label="${Advent.DAYS[s.d - 1].toy.name}">${Advent.stickerHTML(s.d)}</span>` : `<span class="empty" data-d="${s.d}">${s.d}</span>`)).join('');
   // tap a sticker → toy box spins to that toy (and brings it forward if she has it)
   const openToyBox = (e) => {
     if (!(window.Toys && window.Toys.ok)) return;

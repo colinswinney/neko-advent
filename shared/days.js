@@ -31,7 +31,7 @@
         { e: '', name: 'penguin', alt: '🐧', altName: 'penguin', x: 47, y: 62, s: 11 },
         { e: '☁️', name: 'cloud', alt: '🌈', altName: 'rainbow', x: 68, y: 16, s: 12 },
       ],
-      lines: { found: ['You found one!', 'Good eyes!', 'Super spotting!', 'Just one more!'], hint: 'Look here!', done: 'You found them all! Amazing!' } }, sticker: '🦊' },
+      lines: { found: ['You found one!', 'Good eyes!', 'Super spotting!', 'Just one more!'], hint: 'Look here!', done: 'You found them all! Amazing!' } }, sticker: '🧝' },
     { icon: '🥇', title: 'Gold Medal Race', say: 'Ready, set, go! Tap to jump over the hurdles and win the gold medal!', type: 'hurdle', cfg: {
       runner: '🏃‍♀️', goal: 8, lines: { oops: ['Oops! Keep running!'], win: 'You won the gold medal!' } }, sticker: '🥇' },
     { icon: '❄️', title: 'Snowball Fling', say: "Snowball fight! Pull the snowball back and let go to hit the snowmen! But don't hit the penguin!", type: 'fling', cfg: {
@@ -82,7 +82,7 @@
     ['Lovey the heart', "I'm Lovey! I love you, Neko!"],
     ['Bobby the balloon', "I'm Bobby the balloon! Wheee, I can float!"],
     ['Mittens the kitty', "Meow! I'm Mittens! Want to play in the dollhouse?"],
-    ['Party maracas', "Shake shake shake! We're the party maracas!"],
+    ['Jingle the elf', "Jingle jingle! I'm Jingle the elf! My sharp elf eyes check every toy!"],
     ['Gold medal', "You're a champion, Neko! Gold medal!"],
     ['Flurry the snowman', "Brrr! I'm Flurry the snowman! I love snow days!"],
     ['Rainbow', "I'm a rainbow! Red, orange, yellow, green, blue, and purple!"],
@@ -93,7 +93,7 @@
     ['Crystal the snowflake', "I'm Crystal the snowflake! No two snowflakes are the same!"],
     ['Carousel pony', "I'm the carousel pony! Round and round we go!"],
     ['Rudy the reindeer', "I'm Rudy the reindeer! Thanks for the yummy snacks!"],
-    ['Jingle the elf', "Jingle jingle! I'm Jingle the elf! I help make the toys!"],
+    ['Chip the cookie', "I'm Chip the cookie! Santa says I'm the yummiest!"],
     ['Santa', 'Ho ho ho! Merry Christmas, Neko!'],
     ['The big present', "Surprise! I'm the big present! Merry Christmas!"],
   ];

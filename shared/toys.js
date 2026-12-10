@@ -211,16 +211,13 @@
       for (const s of [-1, 1]) add(g, sph(0.05), C.hot, [0.17 + s * 0.05, 0.8, 0.06], { s: [1, 0.8, 0.6] });
       return g;
     },
-    12() { // maracas
-      const g = new T.Group();
-      [[-0.14, 0.35, C.hot, C.yellow], [0.14, -0.35, C.teal, C.pink]].forEach(([x, rz, c1, c2]) => {
-        const m = new T.Group(); m.position.x = x; m.rotation.z = rz; g.add(m);
-        add(m, sph(0.16), c1, [0, 0.6, 0], { s: [1, 1.2, 1] });
-        add(m, tor(0.152, 0.022), c2, [0, 0.55, 0], { r: [Math.PI / 2, 0, 0] });
-        add(m, tor(0.148, 0.022), c2, [0, 0.67, 0], { r: [Math.PI / 2, 0, 0] });
-        add(m, cyl(0.034, 0.045, 0.34), C.gold, [0, 0.25, 0]);
-        face(m, 0, 0.62, 0.15, 0.55);
-      });
+    12() { // elf
+      const g = chibi({ top: C.green, bottom: C.red, hair: 0xc8743a, shoes: C.green });
+      add(g, cone(0.2, 0.42), C.green, [0, 1.2, -0.02], { r: [0, 0, -0.35] });
+      add(g, tor(0.19, 0.035), C.red, [0, 1.0, -0.01], { r: [Math.PI / 2, 0, 0] });
+      add(g, sph(0.05), C.gold, [0.08, 1.41, -0.02]);
+      for (const s of [-1, 1]) add(g, cone(0.05, 0.14), C.skin, [s * 0.27, 0.86, 0], { r: [0, 0, -s * 1.3] });
+      add(g, tor(0.165, 0.026), C.gold, [0, 0.33, 0], { r: [Math.PI / 2, 0, 0] });
       return g;
     },
     13() { // gold medal
@@ -322,13 +319,16 @@
       return g;
     },
     22() { const q = quad({ body: 0xb5783f, snout: 0xe8c9a0, mane: [0x8d5a2b], antlers: true, rednose: true, hoof: 0x5a3a20 }); return q.wrap; },
-    23() { // elf
-      const g = chibi({ top: C.green, bottom: C.red, hair: 0xc8743a, shoes: C.green });
-      add(g, cone(0.2, 0.42), C.green, [0, 1.2, -0.02], { r: [0, 0, -0.35] });
-      add(g, tor(0.19, 0.035), C.red, [0, 1.0, -0.01], { r: [Math.PI / 2, 0, 0] });
-      add(g, sph(0.05), C.gold, [0.08, 1.41, -0.02]);
-      for (const s of [-1, 1]) add(g, cone(0.05, 0.14), C.skin, [s * 0.27, 0.86, 0], { r: [0, 0, -s * 1.3] });
-      add(g, tor(0.165, 0.026), C.gold, [0, 0.33, 0], { r: [Math.PI / 2, 0, 0] });
+    23() { // cookie
+      const g = new T.Group();
+      for (const s of [-1, 1]) {
+        add(g, cap(0.045, 0.12), C.choc, [s * 0.13, 0.1, 0]);
+        add(g, cap(0.035, 0.14), C.choc, [s * 0.42, 0.56, 0], { r: [0, 0, s * 1.1] });
+      }
+      add(g, cyl(0.34, 0.34, 0.12), 0xe0a050, [0, 0.52, 0], { r: [Math.PI / 2, 0, 0] });
+      add(g, tor(0.32, 0.06), 0xc9843a, [0, 0.52, 0]);
+      for (const [x, y] of [[-0.19, 0.68], [0.18, 0.7], [-0.23, 0.42], [0.22, 0.38], [0.02, 0.8], [-0.04, 0.27]]) add(g, sph(0.04), C.choc, [x, y, 0.06], { s: [1, 1, 0.6] });
+      face(g, 0, 0.52, 0.07);
       return g;
     },
     24() { // Santa

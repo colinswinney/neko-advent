@@ -297,17 +297,17 @@
       tube(g, [[0.2, 0.06, -0.15], [0.36, 0.1, 0.0], [0.38, 0.28, 0.08], [0.3, 0.4, 0.1]], 0.05, 0.04, 0x9aa3b8, 10);
       return g;
     },
-    12() { // party maracas: plush with felt rings and yarn pom-poms
-      const g = new T.Group();
-      [[-0.15, 0.32, F.terra, F.mustard], [0.15, -0.32, F.sky, F.blush]].forEach(([x, rz, c1, c2]) => {
-        const m = new T.Group(); m.position.x = x; m.rotation.z = rz; g.add(m);
-        const c = [0, 0.62, 0], r = [0.15, 0.19, 0.15];
-        ell(m, c, r, c1);
-        for (const y of [-0.1, 0.1]) add(m, tor(0.145 * Math.sqrt(1 - (y / 0.19) ** 2) + 0.002, 0.018), c2, [0, 0.62 + y, 0], { r: [Math.PI / 2, 0, 0] });
-        add(m, cap(0.035, 0.26), F.tan, [0, 0.3, 0]);
-        for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; add(m, sph(0.03), c2, [Math.sin(a) * 0.04, 0.44, Math.cos(a) * 0.04]); }
-        face(m, ellAt(c, r, 0.02), 0.6);
-      });
+    12() { // Jingle: a rag-doll elf with a floppy hat, felt ears and a zigzag tunic
+      const d = doll({ skin: F.skin4, top: F.forest, bottom: F.red, shoes: F.forest });
+      const g = d.g;
+      for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; add(g, cone(0.045, 0.09), F.forest, [Math.sin(a) * 0.17, 0.3, Math.cos(a) * 0.15], { r: [Math.PI, 0, 0] }); }
+      add(g, tor(0.19, 0.025), F.mustard, [0, 0.4, 0], { r: [Math.PI / 2, 0, 0], s: [1, 0.85, 1] });
+      for (const s of [-1, 1]) add(g, cone(0.05, 0.15), F.skin4, [s * 0.29, 0.88, 0], { r: [0, 0, -s * 1.35] });
+      for (let i = 0; i < 5; i++) add(g, sph(0.05), F.terra, [-0.2 + i * 0.1, 0.99 - Math.abs(i - 2) * 0.012, 0.15 - Math.abs(i - 2) * 0.04]);
+      add(g, hemiTop(), F.forest, [0, 0.95, -0.01], { s: [0.27, 0.22, 0.26] });
+      const tip = tube(g, [[0, 1.1, -0.02], [-0.06, 1.25, -0.04], [-0.2, 1.3, -0.05], [-0.32, 1.22, -0.03], [-0.36, 1.1, 0]], 0.17, 0.05, F.forest, 12);
+      add(g, sph(0.055), F.gold, [tip.x, tip.y - 0.06, tip.z]);
+      add(g, tor(0.265, 0.035), F.red, [0, 0.96, -0.01], { r: [Math.PI / 2, 0, 0] });
       return g;
     },
     13() { // gold medal: a pillow disc with a star patch, a smile and felt ribbons
@@ -445,17 +445,17 @@
       dash(g, V(-0.02, 0.49, 0.244), V(0.02, 0.49, 0.244));
       return g;
     },
-    23() { // Jingle: a rag-doll elf with a floppy hat, felt ears and a zigzag tunic
-      const d = doll({ skin: F.skin4, top: F.forest, bottom: F.red, shoes: F.forest });
-      const g = d.g;
-      for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; add(g, cone(0.045, 0.09), F.forest, [Math.sin(a) * 0.17, 0.3, Math.cos(a) * 0.15], { r: [Math.PI, 0, 0] }); }
-      add(g, tor(0.19, 0.025), F.mustard, [0, 0.4, 0], { r: [Math.PI / 2, 0, 0], s: [1, 0.85, 1] });
-      for (const s of [-1, 1]) add(g, cone(0.05, 0.15), F.skin4, [s * 0.29, 0.88, 0], { r: [0, 0, -s * 1.35] });
-      for (let i = 0; i < 5; i++) add(g, sph(0.05), F.terra, [-0.2 + i * 0.1, 0.99 - Math.abs(i - 2) * 0.012, 0.15 - Math.abs(i - 2) * 0.04]);
-      add(g, hemiTop(), F.forest, [0, 0.95, -0.01], { s: [0.27, 0.22, 0.26] });
-      const tip = tube(g, [[0, 1.1, -0.02], [-0.06, 1.25, -0.04], [-0.2, 1.3, -0.05], [-0.32, 1.22, -0.03], [-0.36, 1.1, 0]], 0.17, 0.05, F.forest, 12);
-      add(g, sph(0.055), F.gold, [tip.x, tip.y - 0.06, tip.z]);
-      add(g, tor(0.265, 0.035), F.red, [0, 0.96, -0.01], { r: [Math.PI / 2, 0, 0] });
+    23() { // Chip: a pillow cookie with felt chocolate chips and a stitched edge
+      const g = new T.Group(), c = [0, 0.5, 0], r = [0.34, 0.34, 0.1], at = ellAt(c, r, 0);
+      for (const s of [-1, 1]) {
+        add(g, cap(0.045, 0.12), F.cocoa, [s * 0.13, 0.1, 0]);
+        add(g, cap(0.04, 0.13), F.cocoa, [s * 0.41, 0.54, 0], { r: [0, 0, s * 1.1] });
+      }
+      ell(g, c, r, F.tan);
+      const ring = []; for (let i = 0; i < 48; i++) { const a = (i / 48) * Math.PI * 2; ring.push(V(Math.cos(a) * 0.29, 0.5 + Math.sin(a) * 0.29, 0.1 * Math.sqrt(1 - (0.29 / 0.34) ** 2) + 0.004)); }
+      dashed(g, ring, { closed: true });
+      for (const [x, y, rz] of [[-0.17, 0.16, 0.4], [0.16, 0.18, -0.3], [-0.2, -0.1, 1], [0.19, -0.13, 0.2], [0, 0.22, 0]]) patch(g, at(x, y, 0.003), 0.035, 0.028, F.char, rz);
+      face(g, at, 0.9);
       return g;
     },
     24() { // Santa: a round plush Santa with a pom-pom beard and a floppy stocking cap
