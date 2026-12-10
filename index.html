@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Bungee&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shared/advent.css">
+<link rel="stylesheet" href="shared/games.css">
 <link rel="stylesheet" href="themes/themes.css">
 </head>
 <body>
@@ -24,7 +25,12 @@
 <script src="audio/manifest.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="shared/advent.js"></script>
+<script src="shared/games.js"></script>
 <script src="shared/toys.js"></script>
+<script src="shared/toy-looks.js"></script>
+<script src="shared/toy-felt.js"></script>
+<script src="shared/toy-paper.js"></script>
+<script src="shared/toy-clay.js"></script>
 <script src="themes/themes.js"></script>
 <script>
   // Theme picker: she chooses the look; progress and stickers are shared across all of them.
@@ -38,7 +44,7 @@
   function show(key, animate) {
     current = key;
     try { localStorage.setItem('neko-theme', key); } catch (e) {}
-    document.body.className = 't-' + key;
+    document.body.className = 't-' + key + (document.body.classList.contains('tb-open') ? ' tb-open' : '');
     render = THEMES[key].mount(root);
     render();
     if (animate) { root.classList.remove('theme-in'); void root.offsetWidth; root.classList.add('theme-in'); }
@@ -63,6 +69,8 @@
     if (lastCount !== null && n > lastCount) { toyBtn.classList.remove('wiggle'); void toyBtn.offsetWidth; toyBtn.classList.add('wiggle'); }
     lastCount = n;
   }
+  // the toy look changed in the Toy Box: redraw so the sticker pictures match
+  addEventListener('toys-look', () => show(current, false));
   Advent.init({ key: 'neko-advent', onChange });
   show(current, false);
   onChange();

@@ -17,40 +17,56 @@
       { e: '🌊', label: 'Water pup', say: 'Water pup! Splash! Saving the sea turtles!' }] }, sticker: '🐾' },
     { icon: '💖', title: 'Pink Pop Party', say: 'Pop the pink and black hearts, K-pop style!', type: 'pop', cfg: { emoji: ['💖', '💗', '🩷', '🖤'], count: 10, bg: 'linear-gradient(#1a1a1a,#ff4fa3)' }, sticker: '💖' },
     { icon: '🎈', title: 'Keepy Uppy!', say: "Don't let the balloon touch the floor! Tap it to keep it up!", type: 'keepy', cfg: { item: '🎈', goal: 8 }, sticker: '🎈' },
-    { icon: '🐱', title: 'Kitty Dollhouse', say: 'Which room should the kitties play in today?', type: 'choose', cfg: { q: 'Which room should the kitties play in today?', options: [
-      { e: '🧁', label: 'Kitchen', say: "Let's bake sparkly cat cupcakes! Meow!" },
-      { e: '🛁', label: 'Bathroom', say: 'Splish splash, bubble bath time!' },
-      { e: '🎨', label: 'Craft room', say: "Let's make glitter art! Sparkle sparkle!" },
-      { e: '🌸', label: 'Fairy garden', say: "Let's plant a magic fairy flower!" }] }, sticker: '🐱' },
-    { icon: '🎤', title: 'Shake It Like Shakira!', say: 'Dance party! Dance like Shakira, and freeze when the music stops!', type: 'dance', cfg: { dancer: '🪇', moves: ['Shake your hips!', 'Hands up high!', 'Stomp stomp stomp!', 'Shimmy your shoulders!', 'Spin and wave!'] }, sticker: '🪇' },
-    { icon: '🥇', title: 'Super Kick!', say: 'This board is extra tough! Kick it six times!', type: 'kick', cfg: { taps: 6 }, sticker: '🥇' },
-    { icon: '❄️', title: 'Snow Day!', say: "It's snowing! Catch twelve snowflakes!", type: 'pop', cfg: { emoji: ['❄️', '❄️', '☃️'], count: 12, bg: 'linear-gradient(#cfe9ff,#7fb4ea)' }, sticker: '☃️' },
-    { icon: '🌈', title: 'Unicorn Makeover', say: "What color should the unicorn's mane be?", type: 'choose', cfg: { q: "What color should the unicorn's mane be?", options: [
-      { e: '🌈', label: 'Rainbow', say: 'A rainbow mane! So magical!' },
-      { e: '💜', label: 'Purple', say: 'Purple and sparkly! Beautiful!' },
-      { e: '💗', label: 'Pink', say: 'Pink, pink, pink! Gorgeous!' },
-      { e: '💙', label: 'Blue', say: 'Ocean blue, like a mermaid tail!' }] }, sticker: '🌈' },
-    { icon: '🐚', title: 'Mermaid Memory', say: 'Help the mermaid find the matching pairs!', type: 'match', cfg: { pairs: ['🧜‍♀️', '🐚', '🐠', '🐙'], back: '🫧' }, sticker: '🐚' },
-    { icon: '⚡', title: 'Golden Dance Party', say: "Sing it loud, you're golden! Dance like a demon hunter, and freeze when the music stops!", type: 'dance', cfg: { dancer: '🎤', moves: ["Sing it loud, you're GOLDEN!", 'Point to the sky like Rumi!', 'Hunter kick!', 'Spin with sparkles!', 'Jump like a superstar!'] }, sticker: '🎤' },
-    { icon: '🎄', title: 'Deck the Tree', say: 'Catch the shiny ornaments for the Christmas tree!', type: 'pop', cfg: { emoji: ['🔴', '🟡', '🟢', '🔵', '⭐'], count: 12, bg: 'linear-gradient(#0f5132,#1f8a4c)' }, sticker: '🎄' },
-    { icon: '⛄', title: 'Build a Snowman', say: "Let's build a snowman with Waddles! Tap the snow to add each piece!", type: 'build', cfg: { steps: [
-      { part: 'base', say: 'A big snowball!' },
-      { part: 'middle', say: 'A middle snowball!' },
-      { part: 'head', say: 'A little head!' },
-      { part: 'face', say: 'Two eyes and a carrot nose!' },
-      { part: 'hat', say: 'A fancy hat!' },
-      { part: 'scarf', say: 'A cozy scarf!' },
-      { part: 'arms', say: 'Stick arms! Hello, snowman!' }] }, sticker: '🐧' },
-    { icon: '🧊', title: 'Ice Block Chop!', say: 'Hi-yah! Kick the ice block seven times!', type: 'kick', cfg: { taps: 7, ice: true }, sticker: '❄️' },
-    { icon: '🎠', title: 'Unicorn Keepy Uppy', say: 'Keep the unicorn up in the air! Ten taps!', type: 'keepy', cfg: { item: '🦄', goal: 10 }, sticker: '🎠' },
-    { icon: '🦌', title: 'Reindeer Snacks', say: "What should we leave for Santa's reindeer?", type: 'choose', cfg: { q: "What should we leave for Santa's reindeer?", options: [
-      { e: '🥕', label: 'Carrots', say: 'Crunch crunch! The reindeer love carrots!' },
-      { e: '🍎', label: 'Apples', say: 'Yummy apples for flying power!' },
-      { e: '✨', label: 'Magic oats', say: 'Sprinkle sprinkle! Magic oats help them fly!' },
-      { e: '🥬', label: 'Lettuce', say: 'Munch munch! The reindeer say thank you!' }] }, sticker: '🦌' },
-    { icon: '🧝', title: 'Elf Dance Party', say: 'The elves are having a dance party! Freeze when the music stops!', type: 'dance', cfg: { dancer: '🧝', moves: ['Dance like an elf!', 'Jingle your bells!', 'Reindeer hop!', 'Wrap yourself like a present!', 'Wiggle your elf ears!'] }, sticker: '🧝' },
-    { icon: '🧦', title: 'Christmas Eve!', say: 'Santa is coming tonight! Tap the stocking three times!', type: 'shoe', cfg: { item: '🧦', treats: ['🍭', '⭐', '🍫', '🎀', '🍬', '🔔'], reveal: 'Santa left a little treat early! Sleep tight, Neko!' }, sticker: '🎅' },
-    { icon: '🎁', title: 'Merry Christmas, Neko!', say: 'Merry Christmas, Neko! Open all five presents!', type: 'gifts', cfg: { items: ['🦄', '🧜‍♀️', '🐶', '🎤', '🥋'] }, sticker: '🎁' },
+    { icon: '🐱', title: 'Kitty Hide-and-Seek', say: 'The kitties are hiding in the dollhouse! Tap the furniture to find all four kitties!', type: 'seek', cfg: {
+      spots: [['🛋️', 'sofa'], ['🛁', 'bathtub'], ['🧺', 'basket'], ['🪴', 'plant'], ['📦', 'box'], ['🛏️', 'bed'], ['🧸', 'teddy bear'], ['🎁', 'present'], ['🪑', 'chair']],
+      kitties: ['🐱', '😺', '🐈', '😸'],
+      lines: { found: ['Meow! You found me!', 'Peekaboo! Meow!', 'Purr purr! Hello, Neko!', 'Hooray! You found all the kitties!'], empty: ['Not here! Keep looking!', 'No kitty here!'] } }, sticker: '🐱' },
+    { icon: '🔍', title: 'Snowy Spot the Difference', say: 'Look very closely! Find five things that are different in the second picture!', type: 'spot', cfg: {
+      items: [
+        { e: '🏠', name: 'house', x: 13, y: 52, s: 20 }, { e: '🌲', name: 'tree', x: 34, y: 44, s: 17 }, { e: '⛄', name: 'snowman', x: 74, y: 68, s: 15 },
+        { e: '☁️', name: 'cloud', x: 40, y: 15, s: 11 }, { e: '🛷', name: 'sled', x: 88, y: 88, s: 10 }, { e: '⭐', name: 'star', x: 12, y: 13, s: 8 },
+        { e: '🦊', name: 'fox', alt: '🐰', altName: 'bunny', x: 25, y: 76, s: 13 },
+        { e: '🎁', name: 'present', alt: '🧸', altName: 'teddy bear', x: 57, y: 84, s: 11 },
+        { e: '🌲', name: 'tree', alt: '', x: 88, y: 46, s: 19 },
+        { e: '', name: 'penguin', alt: '🐧', altName: 'penguin', x: 47, y: 62, s: 11 },
+        { e: '☁️', name: 'cloud', alt: '🌈', altName: 'rainbow', x: 68, y: 16, s: 12 },
+      ],
+      lines: { found: ['You found one!', 'Good eyes!', 'Super spotting!', 'Just one more!'], hint: 'Look here!', done: 'You found them all! Amazing!' } }, sticker: '🦊' },
+    { icon: '🥇', title: 'Gold Medal Race', say: 'Ready, set, go! Tap to jump over the hurdles and win the gold medal!', type: 'hurdle', cfg: {
+      runner: '🏃‍♀️', goal: 8, lines: { oops: ['Oops! Keep running!'], win: 'You won the gold medal!' } }, sticker: '🥇' },
+    { icon: '❄️', title: 'Snowball Fling', say: "Snowball fight! Pull the snowball back and let go to hit the snowmen! But don't hit the penguin!", type: 'fling', cfg: {
+      targets: ['⛄'], friend: '🐧', friendName: 'penguin', goal: 6, lines: { hit: ['Bonk!', 'Great shot!', 'Splat! Got one!'], friend: ['Oops! Not the penguin! Aim for the snowmen!', 'Eek! The penguin ducked!'] } }, sticker: '☃️' },
+    { icon: '🌈', title: 'Rainbow Painting', say: 'Pick a color, then tap the picture to paint it! Make it as colorful as you like!', type: 'paint', cfg: {
+      colors: [['Red', '#ff4d6d'], ['Orange', '#ff9f43'], ['Yellow', '#ffd93d'], ['Green', '#4cd964'], ['Blue', '#4da3ff'], ['Purple', '#9b6bff'], ['Pink', '#ff8fd1'], ['Sky blue', '#bfe6ff'], ['Brown', '#b07a4f'], ['White', '#ffffff']],
+      lines: { done: 'What a beautiful picture!' } }, sticker: '🌈' },
+    { icon: '🐚', title: 'Mermaid Memory', say: 'Help the mermaid find the matching pairs!', type: 'match', cfg: { pairs: ['🧜‍♀️', '🐚', '🐠', '🐙', '🦀', '🐬'], back: '🫧' }, sticker: '🐚' },
+    { icon: '🎤', title: 'Sing It Back!', say: 'Listen to the golden microphone, then sing it back! Tap the stars in the same order!', type: 'echo', cfg: {
+      pads: [{ e: '⭐', name: 'Yellow star', c: '#ffd166', f: 523 }, { e: '💖', name: 'Pink heart', c: '#ff6fb5', f: 659 }, { e: '💜', name: 'Purple heart', c: '#b892ff', f: 784 }, { e: '💙', name: 'Blue heart', c: '#7bdff2', f: 1047 }],
+      from: 2, to: 5, lines: { listen: 'Listen!', you: 'Your turn!', again: "Let's listen again!", good: ['You got it!', 'Beautiful singing!'] } }, sticker: '🎤' },
+    { icon: '🎄', title: 'Deck the Tree', say: 'Decorate the Christmas tree! Drag the ornaments onto the tree!', type: 'decorate', cfg: {
+      ornaments: ['🔴', '🟡', '🔵', '🟣', '🍬', '🎀', '🔔', '🍭', '🦄', '🍪', '❄️', '🎁', '🧸', '🌈', '🐱', '🧁'], goal: 8, lines: { star: 'Now put the star on top!', done: 'The tree is so beautiful!' } }, sticker: '🎄' },
+    { icon: '🐧', title: "Waddles' Fish Slide", say: 'Wheee! Waddles is sliding down the hill! Move your finger to catch ten fish, and miss the rocks!', type: 'slide', cfg: {
+      hero: '🐧', goal: 10, lines: { fish: ['Yum!', 'Fishy fishy!'], bump: ['Bump! Watch out for rocks!'] } }, sticker: '🐧' },
+    { icon: '❄️', title: 'Snowflake Dots', say: "Let's make a snowflake! Tap the dots in order, from one to twelve!", type: 'dots', cfg: {
+      lines: { count: ['One!', 'Two!', 'Three!', 'Four!', 'Five!', 'Six!', 'Seven!', 'Eight!', 'Nine!', 'Ten!', 'Eleven!', 'Twelve!'], done: 'A sparkly snowflake!' } }, sticker: '❄️' },
+    { icon: '🎠', title: 'Carousel Puzzle', say: 'Put the carousel picture back together! Drag each piece to its place!', type: 'puzzle', cfg: {
+      art: [['🎠', 240, 175, 190], ['🎈', 62, 110, 70], ['🎶', 410, 150, 54], ['✨', 120, 40, 40], ['✨', 330, 46, 34], ['🌸', 70, 290, 40], ['🌸', 410, 292, 40]],
+      lines: { place: ['Perfect!', 'That goes there!'], done: 'You fixed the carousel picture!' } }, sticker: '🎠' },
+    { icon: '🦌', title: 'Reindeer Peekaboo', say: 'Rudy and his friends are playing peekaboo in the snow! Tap the reindeer when they pop up!', type: 'peek', cfg: {
+      hero: '🦌', goal: 12, lines: { boop: ['Boop!', 'Peekaboo!', 'Got you!'], gold: 'Sparkly Rudy! Two points!', done: 'You found all the reindeer! Rudy says thank you!' } }, sticker: '🦌' },
+    { icon: '🍪', title: 'Cookies for Santa', say: "It's the night before Christmas Eve! Let's bake cookies for Santa!", type: 'bake', cfg: {
+      ingredients: [{ e: '🧈', name: 'Butter' }, { e: '🥚', name: 'Egg' }, { e: '🌾', name: 'Flour' }, { e: '🥛', name: 'Milk' }, { e: '🍫', name: 'Chocolate chips' }],
+      cookies: 6,
+      sprinkles: [['Rainbow', 'conic-gradient(#ff4d6d, #ffd93d, #4cd964, #4da3ff, #9b6bff, #ff4d6d)'], ['Pink', '#ff8fd1'], ['Red', '#ff4d6d'], ['Green', '#4cd964'], ['Blue', '#4da3ff'], ['Yellow', '#ffd93d'], ['White', '#ffffff']],
+      lines: {
+        add: 'Put everything in the bowl!', names: ['Butter!', 'An egg!', 'Flour!', 'Milk!', 'Chocolate chips!'],
+        stir: 'Now stir it around and around!', cut: 'Tap the dough to cut out six cookies!', bake: 'Into the oven! Tap the oven to bake them!',
+        ding: 'Ding! The cookies are ready!', sprinkle: 'Now put sprinkles on every cookie!', done: 'Yummy! Santa will love these cookies!' } }, sticker: '🍪' },
+    { icon: '🛷', title: 'Christmas Eve!', say: "It's Christmas Eve! Help Santa drop the presents down the chimneys! Tap to drop!", type: 'sleigh', cfg: {
+      goal: 6, lines: { good: ['Ho ho ho! Right down the chimney!', 'Special delivery!'], miss: 'Oops! Try the next house!', done: 'All the presents are delivered! Sleep tight, Neko!' } }, sticker: '🎅' },
+    { icon: '🎁', title: 'Merry Christmas, Neko!', say: 'Merry Christmas, Neko! Rub the wrapping paper to unwrap your presents!', type: 'unwrap', cfg: {
+      items: [{ e: '🦄', say: 'A unicorn, just for you!' }, { e: '🧜‍♀️', say: 'A mermaid friend!' }, { e: '🎅', say: 'Ho ho ho! Merry Christmas, Neko!' }],
+      papers: [['#e63946', '#ff8fa3'], ['#2fb36f', '#a8f0c6'], ['#3a86ff', '#a9cbff']] }, sticker: '🎁' },
   ].map((d, i) => Object.assign(d, { d: i + 1 }));
 
   // The 3D toy each day unlocks (models live in shared/toys.js, keyed by day number).
@@ -97,6 +113,9 @@
     notYetMax: 60,
     toyLocked: (d) => `Open door ${d} to find me!`,
     toyBoxHello: 'Welcome to your toy box! Spin the merry-go-round!',
+    villageHello: 'Welcome to the snow village! All your toys came out to play!',
+    streetHello: 'Welcome to the snowy street! All your toys came out to play!',
+    hillHello: 'Welcome to the snowy hill! All your toys came out to play!',
     tricks: ['Wheee!', 'Ta-da!', 'Again! Again!'],
   };
 
@@ -113,11 +132,13 @@
       (c.moves || []).forEach((m) => out.add(m));
       (c.options || []).forEach((o) => out.add(o.say));
       (c.steps || []).forEach((o) => out.add(o.say));
+      (c.items || []).forEach((o) => o.say && out.add(o.say));
+      Object.values(c.lines || {}).flat().forEach((t) => out.add(t));
     }
     PHRASES.korean.forEach(([, r]) => out.add(r));
     ['match', 'broke', 'freeze', 'newSticker', 'newStickerNote', 'again', 'againNote'].forEach((k) => out.add(PHRASES[k]));
     for (let n = 1; n <= PHRASES.notYetMax; n++) out.add(PHRASES.notYet(n));
-    out.add(PHRASES.toyBoxHello); PHRASES.tricks.forEach((t) => out.add(t));
+    out.add(PHRASES.toyBoxHello); out.add(PHRASES.villageHello); out.add(PHRASES.streetHello); out.add(PHRASES.hillHello); PHRASES.tricks.forEach((t) => out.add(t));
     return [...out];
   }
 

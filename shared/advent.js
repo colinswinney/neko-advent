@@ -6,6 +6,7 @@
 
   const YEAR = 2026;
   const PREVIEW = /[?&]preview\b/.test(location.search); // ?preview unlocks everything (not saved)
+  const OPEN_ALL = /[?&]preview=all\b/.test(location.search); // ?preview=all also opens every door, without touching saved progress
 
   const DAYS = window.ADVENT_DAYS;      // from shared/days.js
   const P = window.ADVENT_PHRASES;
@@ -19,14 +20,16 @@
 
   // ---------------------------------------------------------------- state
   let KEY = 'neko-advent';
-  let S = { opened: {}, notes: {} };
+  let S = { opened: {}, notes: {} }, realOpened = {};
   let onChange = () => {};
 
   function load() {
     try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
     S.opened = S.opened || {}; S.notes = S.notes || {};
+    realOpened = { ...S.opened };
+    if (OPEN_ALL) DAYS.forEach((d) => { S.opened[d.d] = d.d; });
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(OPEN_ALL ? { ...S, opened: realOpened } : S)); } catch (e) { /* private mode */ } }
 
   function today() {
     let t = new Date();
@@ -455,20 +458,21 @@
   };
 
   // ---------------------------------------------------------------- modal
-  let current = null, cleanup = null;
+  let current = null, cleanup = null, opener = null, inerted = [];
 
   function buildUI() {
     const m = el('div', 'adv-modal');
     m.id = 'adv-modal'; m.hidden = true;
-    m.innerHTML = `<div class="adv-card" role="dialog" aria-modal="true">
+    m.innerHTML = `<div class="adv-card" role="dialog" aria-modal="true" aria-labelledby="adv-title">
         <button class="adv-icon-btn adv-say" aria-label="Read aloud">🔊</button>
         <button class="adv-icon-btn adv-close" aria-label="Close">✕</button>
-        <div class="adv-daynum"></div><h2 class="adv-title"></h2>
+        <div class="adv-daynum"></div><h2 class="adv-title" id="adv-title" tabindex="-1"></h2>
         <div class="adv-stage"></div><div class="adv-after"></div></div>`;
     document.body.append(m);
     const cv = el('canvas'); cv.id = 'adv-confetti'; document.body.append(cv);
     const toast = el('div', 'adv-toast'); toast.id = 'adv-toast'; document.body.append(toast);
     $('.adv-close', m).onclick = close;
+    m.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } });
     $('.adv-say', m).onclick = () => current && speak(current.say);
     addEventListener('resize', () => { cv.width = 0; });
     buildParent();
@@ -493,6 +497,11 @@
     const day = DAYS[d - 1]; current = day;
     if (cleanup) { cleanup(); cleanup = null; }
     const m = $('#adv-modal');
+    if (m.hidden) {
+      opener = document.activeElement;
+      inerted = [...document.body.children].filter((n) => n !== m && !n.inert && n.id !== 'adv-parent' && n.id !== 'adv-toast');
+      inerted.forEach((n) => { n.inert = true; });
+    }
     m.hidden = false; m.dataset.type = day.type;
     requestAnimationFrame(() => m.classList.add('show'));
     $('.adv-daynum', m).textContent = `December ${d}`;
@@ -502,6 +511,7 @@
     $('.adv-after', m).innerHTML = '';
     $('.adv-card', m).scrollTop = 0;
     cleanup = GAMES[day.type](stage, day.cfg || {}, () => win(day)) || null;
+    $('.adv-title', m).focus({ preventScroll: true });
     sfx.sparkle();
     setTimeout(() => current === day && speak(day.say), 250);
   }
@@ -511,6 +521,9 @@
     stopBeat();
     hush();
     const m = $('#adv-modal'); m.classList.remove('show');
+    inerted.forEach((n) => { n.inert = false; }); inerted = [];
+    if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+    opener = null;
     setTimeout(() => { m.hidden = true; }, 250);
     current = null; onChange();
   }
@@ -535,6 +548,8 @@
     }
     if (toyBox) $('.adv-toybox', after).onclick = () => { close(); setTimeout(() => window.Toys.open({ focus: day.d, entrance: true }), 280); };
     $('.adv-done', after).onclick = close;
+    const m = $('#adv-modal');
+    if (!m.contains(document.activeElement)) $('button', after).focus({ preventScroll: true });
     setTimeout(() => after.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 300);
     setTimeout(() => current === day && speak(first ? (note ? P.newStickerNote : P.newSticker) : (note ? P.againNote : P.again)), 900);
     onChange();
@@ -578,8 +593,8 @@
       if (v) S.notes[sel.value] = v; else delete S.notes[sel.value];
       save(); $('#advp-saved', p).textContent = 'Saved ✓';
     };
-    $('#advp-unopen', p).onclick = () => { if (confirm('Close all doors? Notes are kept.')) { S.opened = {}; save(); refresh(); onChange(); } };
-    $('#advp-reset', p).onclick = () => { if (confirm('Reset everything, including notes?')) { S = { opened: {}, notes: {} }; save(); refresh(); onChange(); } };
+    $('#advp-unopen', p).onclick = () => { if (confirm('Close all doors? Notes are kept.')) { S.opened = {}; realOpened = {}; save(); refresh(); onChange(); } };
+    $('#advp-reset', p).onclick = () => { if (confirm('Reset everything, including notes?')) { S = { opened: {}, notes: {} }; realOpened = {}; save(); refresh(); onChange(); } };
     $('#advp-close', p).onclick = () => { p.hidden = true; };
 
     let taps = [];
@@ -612,6 +627,9 @@
     openedCount: () => Object.keys(S.opened).length,
     lastOpened: () => { let best = null; for (const [d, t] of Object.entries(S.opened)) if (!best || t > S.opened[best]) best = d; return best ? +best : null; },
     stickers: () => DAYS.map((d) => ({ d: d.d, sticker: d.sticker, have: !!S.opened[d.d] })),
-    speak, hush, sfx, tone, confetti, stickerHTML, snow, startBeat, stopBeat, showParent,
+    speak, hush, sfx, tone, actx, confetti, stickerHTML, snow, startBeat, stopBeat, showParent,
+    // more mini-games live in shared/games.js and register here
+    addGame: (type, fn) => { GAMES[type] = fn; },
+    kit: { el, $, pick, wait, restart, P },
   };
 })();
