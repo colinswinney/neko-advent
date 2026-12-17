@@ -127,8 +127,13 @@
   // ---------------------------------------------------------------- sound (tiny synth, no files)
   let ac;
   function actx() {
-    if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (C) ac = new C(); }
-    if (ac && ac.state === 'suspended') ac.resume();
+    if (!ac) {
+      // iPhone and iPad mute Web Audio in silent mode unless the page declares media playback; <audio> voice lines are never muted
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* older Safari */ }
+      const C = window.AudioContext || window.webkitAudioContext; if (C) ac = new C();
+    }
+    // Safari leaves the context "interrupted" after the tab sleeps or another app plays sound
+    if (ac && ac.state !== 'running' && ac.state !== 'closed') ac.resume().catch(() => {});
     return ac;
   }
   function tone(freq, dur = 0.15, type = 'sine', vol = 0.15, when = 0) {
